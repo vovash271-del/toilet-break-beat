@@ -21,7 +21,7 @@ export class GameRenderer {
     }
   }
   draw(st) {
-    const { ctx, w, h } = this, { isFast, fxEnabled, knockPulse, score, roundNum, totalRounds, notes, currentTime, beatDuration, activeDir, hitFeedback, texts } = st;
+    const { ctx, w, h } = this, { isFast, fxEnabled, knockPulse, knockPhrase, score, roundNum, totalRounds, notes, currentTime, beatDuration, activeDir, hitFeedback, texts } = st;
     ctx.clearRect(0, 0, w, h); const floorY = h * 0.62, cx = w * 0.5;
     const wg = ctx.createLinearGradient(0, 0, 0, floorY);
     wg.addColorStop(0, isFast ? '#3b2d71' : '#1a6375'); wg.addColorStop(0.6, isFast ? '#58508d' : '#2b8a9e'); wg.addColorStop(1, isFast ? '#7c3aed' : '#3da5ba');
@@ -36,7 +36,7 @@ export class GameRenderer {
     ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(w, floorY); ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.stroke();
     const sx = (isFast && fxEnabled) ? Math.sin(performance.now() * 0.065) * 5.5 : 0;
     const sy = (isFast && fxEnabled) ? Math.cos(performance.now() * 0.085) * 3.5 : 0;
-    this.drawDoor(sx, sy, isFast, knockPulse, texts.knock); this.drawDuck();
+    this.drawDoor(sx, sy, isFast, knockPulse, knockPhrase || 'ВЫХОДИ УЖЕ!'); this.drawDuck();
     this.drawHUD(score, roundNum, totalRounds, texts.score, texts.round);
     const topY = h * 0.22, topHW = w * 0.13, botHW = w * 0.43;
     this.drawTrack(cx, topY, floorY, topHW, botHW, activeDir, hitFeedback, texts);
@@ -61,14 +61,14 @@ export class GameRenderer {
       ctx.moveTo(dx + dw + 12 + wo, dy + 56); ctx.lineTo(dx + dw + 28 + wo, dy + 56);
       ctx.moveTo(dx + dw + 8 + wo, dy + 84); ctx.lineTo(dx + dw + 22 + wo, dy + 96); ctx.stroke();
       if (knockPulse > 0) {
-        const sc = 0.9 + knockPulse * 0.16, bx = 14, by = dy - 54, bw = w * 0.56, bh = 46;
+        const sc = 0.92 + knockPulse * 0.14, bx = 12, by = dy - 56, bw = w * 0.64, bh = 46;
         ctx.save(); ctx.translate(bx + bw / 2, by + bh / 2); ctx.scale(sc, sc); ctx.translate(-(bx + bw / 2), -(by + bh / 2));
         ctx.fillStyle = '#000'; ctx.beginPath(); ctx.roundRect(bx + 4, by + 5, bw, bh, 18); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 18); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(bx + 26, by + bh - 1); ctx.lineTo(bx + 18, by + bh + 13); ctx.lineTo(bx + 44, by + bh - 1); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#dc2626'; ctx.font = '900 18px Rubik, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(knockText, bx + bw / 2, by + 30); ctx.restore();
+        ctx.fillStyle = '#dc2626'; ctx.font = '900 15px Rubik, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(knockText, bx + bw / 2, by + 29); ctx.restore();
       }
     }
   }
@@ -171,35 +171,26 @@ export class GameRenderer {
     ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.ellipse(cx, h - bottomH * 0.28, w * 0.35, bottomH * 0.43, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(cx, h - bottomH * 0.28, w * 0.26, bottomH * 0.33, 0, 0, Math.PI * 2); ctx.stroke();
-
     const sg = ctx.createLinearGradient(0, floorY + 25, 0, h);
     sg.addColorStop(0, '#f3c68f'); sg.addColorStop(0.55, '#e8b377'); sg.addColorStop(1, '#c98a4b');
     [-1, 1].forEach(side => {
       ctx.fillStyle = sg; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(cx + side * 46, h + 10);
+      ctx.beginPath(); ctx.moveTo(cx + side * 46, h + 10);
       ctx.quadraticCurveTo(cx + side * 42, floorY + bottomH * 0.22, cx + side * 98, floorY + bottomH * 0.22);
       ctx.quadraticCurveTo(cx + side * 155, floorY + bottomH * 0.25, cx + side * 150, h + 10);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-
       const jx = cx + side * 98;
-      ctx.fillStyle = '#1e40af';
-      ctx.beginPath(); ctx.roundRect(jx - 54, floorY + bottomH * 0.16, 108, 42, 18); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#2563eb';
-      ctx.beginPath(); ctx.roundRect(jx - 50, floorY + bottomH * 0.28, 100, 34, 15); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1e40af'; ctx.beginPath(); ctx.roundRect(jx - 54, floorY + bottomH * 0.16, 108, 42, 18); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.roundRect(jx - 50, floorY + bottomH * 0.28, 100, 34, 15); ctx.fill(); ctx.stroke();
     });
-
-    const px = cx - 56 + (activeDir === 'left' ? -18 : (activeDir === 'right' ? 18 : 0));
-    const py = h - bottomH * 0.62 + (activeDir === 'forward' ? -10 : 0);
+    const px = cx - 56 + (activeDir === 'left' ? -18 : (activeDir === 'right' ? 18 : 0)), py = h - bottomH * 0.62 + (activeDir === 'forward' ? -10 : 0);
     ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.roundRect(px, py, 112, 165, 20); ctx.fill(); ctx.stroke();
     ctx.fillStyle = isFast ? '#3b2d71' : '#1e293b'; ctx.fillRect(px + 9, py + 15, 94, 134);
-
     ['#f43f5e', '#facc15', '#38bdf8'].forEach((c, idx) => {
       ctx.strokeStyle = c; ctx.lineWidth = activeDir === ['left', 'forward', 'right'][idx] ? 6 : 3;
       ctx.beginPath(); ctx.moveTo(px + 40 + idx * 16, py + 28); ctx.lineTo(px + 25 + idx * 31, py + 136); ctx.stroke();
     });
-
     ctx.fillStyle = '#f1c27d'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.ellipse(px - 4, py + 82, 14, 28, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(px + 116, py + 82, 14, 28, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
