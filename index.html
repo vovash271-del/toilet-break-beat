@@ -8,6 +8,7 @@
 </head>
 <body>
   <div id="app-shell" class="app-shell">
+    <!-- Заставка при запуске -->
     <div id="splash-screen" class="splash-screen">
       <div class="splash-content">
         <svg class="splash-toilet" viewBox="0 0 200 240" width="150" height="180">
@@ -22,6 +23,7 @@
       </div>
     </div>
 
+    <!-- Экран перехода между сценами -->
     <div id="transition-screen" class="transition-screen">
       <svg class="splash-toilet" viewBox="0 0 200 240" width="120" height="145">
         <rect x="52" y="25" width="76" height="85" rx="14" fill="#fff" stroke="#38bdf8" stroke-width="5"/>
@@ -33,8 +35,30 @@
       </svg>
     </div>
 
+    <!-- Полноэкранное обучение при входе с крестиком сверху -->
+    <div id="tutorial-screen" class="tutorial-screen hidden">
+      <button type="button" id="close-tutorial-x" class="tut-close-x" aria-label="Close">✕</button>
+      <h2 class="tut-header" data-i18n="tutTitle">КАК ИГРАТЬ</h2>
+      <div class="tut-cards">
+        <div class="tut-card">
+          <div class="tut-card-title" data-i18n="tutStep1Title">1. Лови направления</div>
+          <p data-i18n="tutStep1Desc">Наклоняй телефон (влево, вперёд, вправо) или просто нажимай на дорожки на экране.</p>
+        </div>
+        <div class="tut-card">
+          <div class="tut-card-title" data-i18n="tutStep2Title">2. Держи длинные ноты</div>
+          <p data-i18n="tutStep2Desc">Когда летит цветная полоса ДЕРЖИ — не отпускай сторону до самого конца.</p>
+        </div>
+        <div class="tut-card">
+          <div class="tut-card-title" data-i18n="tutStep3Title">3. Следи за дверью</div>
+          <p data-i18n="tutStep3Desc">Серии попаданий дают комбо x2, x4, x8. Если много мазать — сосед выбьет дверь!</p>
+        </div>
+      </div>
+      <button type="button" id="close-tutorial-btn" class="main-btn" data-i18n="tutStartBtn">ПОНЯТНО, В БОЙ</button>
+    </div>
+
     <button id="settings-btn" class="gear-btn" aria-label="Settings">⚙</button>
 
+    <!-- Настройки -->
     <div id="settings-modal" class="modal hidden">
       <div class="modal-card">
         <h3 data-i18n="settingsTitle">НАСТРОЙКИ</h3>
@@ -43,6 +67,20 @@
           <div class="lang-inline">
             <button type="button" id="lang-ru" class="lang-btn active">RU</button>
             <button type="button" id="lang-en" class="lang-btn">EN</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span data-i18n="themeLabel">Тема</span>
+          <div class="lang-inline">
+            <button type="button" id="theme-color" class="lang-btn active" data-i18n="themeColor">Цвет</button>
+            <button type="button" id="theme-bw" class="lang-btn" data-i18n="themeBw">Ч/Б</button>
+          </div>
+        </div>
+        <div class="setting-row column-row">
+          <span data-i18n="ctrlLabel">Управление</span>
+          <div class="sens-group" style="grid-template-columns: 1fr 1fr;">
+            <button type="button" class="ctrl-btn active" data-ctrl="both" data-i18n="ctrlBoth">Наклон + Экран</button>
+            <button type="button" class="ctrl-btn" data-ctrl="touch" data-i18n="ctrlTouch">Только экран</button>
           </div>
         </div>
         <label class="setting-row"><span data-i18n="soundLabel">Звук</span><input type="checkbox" id="toggle-sound" checked /><span class="toggle-pill"></span></label>
@@ -57,12 +95,25 @@
           </div>
         </div>
         <button type="button" id="recalibrate-btn" class="calibrate-btn" data-i18n="recalibrateBtn">Откалибровать центр</button>
+        <button type="button" id="open-tut-btn" class="calibrate-btn" data-i18n="tutorialBtn">Как играть</button>
         <button type="button" id="open-admin-btn" class="calibrate-btn admin-open-btn" data-i18n="adminBtn">Режим админа</button>
         <button type="button" id="quit-to-menu-btn" class="calibrate-btn quit-btn hidden" data-i18n="menuBtn">В главное меню</button>
         <button id="close-settings-btn" class="main-btn small-btn" data-i18n="closeBtn">ГОТОВО</button>
       </div>
     </div>
+    <!-- Магазин скинов -->
+    <div id="shop-modal" class="modal hidden">
+      <div class="modal-card shop-card">
+        <div class="shop-header-row">
+          <h3 data-i18n="shopTitle">МАГАЗИН СКИНОВ</h3>
+          <span id="shop-stars-balance" class="shop-balance">0 ⭐</span>
+        </div>
+        <div id="shop-items-grid" class="shop-grid"></div>
+        <button type="button" id="close-shop-btn" class="secondary-btn" style="margin-top:12px;" data-i18n="closeBtn">ЗАКРЫТЬ</button>
+      </div>
+    </div>
 
+    <!-- Выбор раунда -->
     <div id="rounds-modal" class="modal hidden">
       <div class="modal-card">
         <h3 data-i18n="selectRound">ВЫБЕРИ РАУНД</h3>
@@ -71,26 +122,30 @@
       </div>
     </div>
 
+    <!-- Режим админа -->
     <div id="admin-modal" class="modal hidden">
       <div class="modal-card">
         <h3>РЕЖИМ АДМИНА</h3>
-        <p style="font-size:0.8rem; color:#475569; margin-bottom:10px;">Переименуй раунды или запиши свой ритм:</p>
+        <p style="font-size:0.8rem; color:#475569; margin-bottom:10px;">Переименуй раунды, добавь новый или запиши ритм:</p>
         <div id="admin-rounds-fields" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
         <button type="button" id="save-admin-btn" class="main-btn small-btn">Сохранить названия</button>
-        <button type="button" id="record-mode-btn" class="calibrate-btn record-btn" style="margin-top:10px;">Записать ритм трека</button>
+        <button type="button" id="add-round-admin-btn" class="calibrate-btn" style="margin-top:10px;">+ Добавить новый уровень</button>
+        <button type="button" id="record-mode-btn" class="calibrate-btn record-btn">Записать ритм трека</button>
         <button type="button" id="close-admin-btn" class="secondary-btn">Назад</button>
       </div>
     </div>
 
+    <!-- Окно записи ритма -->
     <div id="recorder-modal" class="modal hidden">
       <div class="modal-card">
         <h3>Ритм записан</h3>
-        <p style="font-size:0.82rem; margin-bottom:8px; color:#475569;">Скопируй и вставь в <b>rounds.js</b>:</p>
         <textarea id="recorded-output" rows="7" style="width:100%; font-family:monospace; font-size:0.78rem; padding:8px; border:3px solid #000; border-radius:12px; margin-bottom:10px;"></textarea>
         <button type="button" id="copy-record-btn" class="main-btn small-btn">Скопировать код</button>
         <button type="button" id="close-record-btn" class="secondary-btn" style="margin-top:8px;">Закрыть</button>
       </div>
     </div>
+
+    <!-- Главный экран -->
     <div id="start-screen" class="screen active">
       <svg class="toilet-bg-art" viewBox="0 0 400 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <defs>
@@ -113,7 +168,6 @@
         <rect x="30" y="294" width="96" height="136" rx="16" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5"/>
         <rect x="24" y="282" width="108" height="20" rx="9" fill="#ffffff" stroke="#000" stroke-width="5"/>
         <rect x="65" y="270" width="26" height="12" rx="5" fill="url(#chromeGrad)" stroke="#000" stroke-width="4"/>
-        <line x1="44" y1="314" x2="44" y2="402" stroke="#bae6fd" stroke-width="6" stroke-linecap="round"/>
         <path d="M 38 456 L 190 456 Q 198 518 134 538 L 142 618 L 38 618 Z" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
         <rect x="30" y="606" width="120" height="24" rx="11" fill="#ffffff" stroke="#000" stroke-width="5"/>
         <rect x="32" y="444" width="164" height="17" rx="8" fill="#ffffff" stroke="#000" stroke-width="5"/>
@@ -138,10 +192,14 @@
 
       <div class="home-actions">
         <button id="play-now-btn" class="main-btn big-play-btn" data-i18n="playBtn">ИГРАТЬ</button>
-        <button id="open-rounds-btn" class="secondary-btn rounds-open-btn" data-i18n="selectRound">ВЫБРАТЬ РАУНД</button>
+        <div class="home-sub-row">
+          <button id="open-rounds-btn" class="secondary-btn rounds-open-btn" data-i18n="selectRound">ВЫБРАТЬ РАУНД</button>
+          <button id="open-shop-btn" class="secondary-btn shop-open-btn" data-i18n="shopBtn">МАГАЗИН</button>
+        </div>
       </div>
     </div>
 
+    <!-- Игровой экран -->
     <div id="game-screen" class="screen">
       <canvas id="game-canvas"></canvas>
       <div id="round-overlay" class="round-overlay hidden">
@@ -150,6 +208,7 @@
       </div>
     </div>
 
+    <!-- Экран завершения / проигрыша -->
     <div id="end-screen" class="screen">
       <h2 id="end-round-title" class="end-title" data-i18n="roundComplete">РАУНД ПРОЙДЕН!</h2>
       <div id="stars-container" class="stars">⭐⭐⭐</div>
