@@ -49,100 +49,59 @@
       </div>
 
       <button type="button" id="recalibrate-btn" class="calibrate-btn" data-i18n="recalibrateBtn">🎯 Откалибровать центр</button>
+      <button type="button" id="record-mode-btn" class="calibrate-btn record-btn">🎙 Записать ритм (Редактор)</button>
       <button id="close-settings-btn" class="main-btn small-btn" data-i18n="closeBtn">ГОТОВО</button>
+    </div>
+  </div>
+
+  <div id="recorder-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>🎙 Ритм записан!</h3>
+      <p style="font-size:0.85rem; margin-bottom:8px; color:#475569;">Скопируй и вставь в нужный раунд в <b>rounds.js</b>:</p>
+      <textarea id="recorded-output" rows="8" style="width:100%; font-family:monospace; font-size:0.8rem; padding:8px; border:3px solid #000; border-radius:12px; margin-bottom:10px;"></textarea>
+      <button type="button" id="copy-record-btn" class="main-btn small-btn">📋 Скопировать код</button>
+      <button type="button" id="close-record-btn" class="secondary-btn" style="margin-top:8px;">Закрыть</button>
     </div>
   </div>
 
   <div id="start-screen" class="screen active">
     <svg class="toilet-bg-art" viewBox="0 0 400 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
-        <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1e6f82" />
-          <stop offset="65%" stop-color="#2b8a9e" />
-          <stop offset="100%" stop-color="#38a3b8" />
-        </linearGradient>
-        <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#cbd5e1" />
-          <stop offset="30%" stop-color="#e2e8f0" />
-          <stop offset="100%" stop-color="#f8fafc" />
-        </linearGradient>
-        <linearGradient id="porcelainGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#e2e8f0" />
-          <stop offset="35%" stop-color="#ffffff" />
-          <stop offset="85%" stop-color="#f1f5f9" />
-          <stop offset="100%" stop-color="#cbd5e1" />
-        </linearGradient>
-        <linearGradient id="chromeGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#64748b" />
-          <stop offset="45%" stop-color="#f8fafc" />
-          <stop offset="100%" stop-color="#475569" />
-        </linearGradient>
+        <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e6f82"/><stop offset="65%" stop-color="#2b8a9e"/><stop offset="100%" stop-color="#38a3b8"/></linearGradient>
+        <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="30%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#f8fafc"/></linearGradient>
+        <linearGradient id="porcelainGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="35%" stop-color="#ffffff"/><stop offset="85%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
+        <linearGradient id="chromeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#64748b"/><stop offset="45%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#475569"/></linearGradient>
       </defs>
-
-      <rect width="400" height="515" fill="url(#wallGrad)" />
+      <rect width="400" height="515" fill="url(#wallGrad)"/>
       <g stroke="rgba(0,0,0,0.18)" stroke-width="2">
-        <line x1="0" y1="75" x2="400" y2="75" />
-        <line x1="0" y1="150" x2="400" y2="150" />
-        <line x1="0" y1="225" x2="400" y2="225" />
-        <line x1="0" y1="300" x2="400" y2="300" />
-        <line x1="0" y1="375" x2="400" y2="375" />
-        <line x1="0" y1="450" x2="400" y2="450" />
-        <line x1="80" y1="0" x2="80" y2="515" />
-        <line x1="160" y1="0" x2="160" y2="515" />
-        <line x1="240" y1="0" x2="240" y2="515" />
-        <line x1="320" y1="0" x2="320" y2="515" />
+        <line x1="0" y1="75" x2="400" y2="75"/><line x1="0" y1="150" x2="400" y2="150"/><line x1="0" y1="225" x2="400" y2="225"/><line x1="0" y1="300" x2="400" y2="300"/><line x1="0" y1="375" x2="400" y2="375"/><line x1="0" y1="450" x2="400" y2="450"/>
+        <line x1="80" y1="0" x2="80" y2="515"/><line x1="160" y1="0" x2="160" y2="515"/><line x1="240" y1="0" x2="240" y2="515"/><line x1="320" y1="0" x2="320" y2="515"/>
       </g>
-      <g stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-linecap="round">
-        <line x1="92" y1="162" x2="112" y2="162" />
-        <line x1="252" y1="237" x2="275" y2="237" />
-        <line x1="172" y1="387" x2="195" y2="387" />
-      </g>
-
-      <rect y="502" width="400" height="14" fill="#1e293b" stroke="#000" stroke-width="3" />
-      <rect y="516" width="400" height="204" fill="url(#floorGrad)" />
-      <g stroke="rgba(15,23,42,0.12)" stroke-width="2">
-        <line x1="0" y1="560" x2="400" y2="560" />
-        <line x1="0" y1="620" x2="400" y2="620" />
-        <line x1="0" y1="690" x2="400" y2="690" />
-        <line x1="100" y1="516" x2="40" y2="720" />
-        <line x1="200" y1="516" x2="200" y2="720" />
-        <line x1="300" y1="516" x2="360" y2="720" />
-      </g>
-
-      <ellipse cx="96" cy="630" rx="68" ry="14" fill="rgba(15,23,42,0.22)" />
-      <ellipse cx="332" cy="628" rx="34" ry="8" fill="rgba(15,23,42,0.2)" />
-
-      <rect x="66" y="422" width="24" height="115" fill="url(#chromeGrad)" stroke="#000" stroke-width="4" />
-      <rect x="30" y="294" width="96" height="136" rx="16" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5" />
-      <path d="M 108 298 L 122 298 L 122 426 L 108 426 Z" fill="rgba(148,163,184,0.35)" />
-      <rect x="24" y="282" width="108" height="20" rx="9" fill="#ffffff" stroke="#000" stroke-width="5" />
-      <rect x="65" y="270" width="26" height="12" rx="5" fill="url(#chromeGrad)" stroke="#000" stroke-width="4" />
-      <line x1="44" y1="314" x2="44" y2="402" stroke="#bae6fd" stroke-width="6" stroke-linecap="round" />
-
-      <path d="M 38 456 L 190 456 Q 198 518 134 538 L 142 618 L 38 618 Z" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5" stroke-linejoin="round" />
-      <path d="M 42 536 Q 115 552 135 538 L 137 554 Q 105 566 42 552 Z" fill="rgba(148,163,184,0.4)" />
-      <rect x="30" y="606" width="120" height="24" rx="11" fill="#ffffff" stroke="#000" stroke-width="5" />
-      <rect x="32" y="444" width="164" height="17" rx="8" fill="#ffffff" stroke="#000" stroke-width="5" />
-      <rect x="32" y="340" width="18" height="106" rx="9" fill="#ffffff" stroke="#000" stroke-width="5" />
-      <line x1="38" y1="354" x2="38" y2="430" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round" />
-
-      <rect x="206" y="495" width="10" height="105" rx="5" fill="#d97706" stroke="#000" stroke-width="3.5" />
-      <path d="M 192 618 Q 192 592 211 592 Q 230 592 230 618 Z" fill="#ef4444" stroke="#000" stroke-width="4" />
-
-      <rect x="292" y="362" width="82" height="14" rx="7" fill="url(#chromeGrad)" stroke="#000" stroke-width="4" />
-      <path d="M 304 385 L 358 385 L 358 415 L 304 405 Z" fill="rgba(15,23,42,0.2)" />
-      <path d="M 302 375 L 302 472 L 316 464 L 330 473 L 344 464 L 358 472 L 358 375 Z" fill="#ffffff" stroke="#000" stroke-width="4" stroke-linejoin="round" />
-      <line x1="304" y1="425" x2="356" y2="425" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,5" />
-      <rect x="296" y="336" width="66" height="50" rx="12" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5" />
-      <ellipse cx="360" cy="361" rx="10" ry="23" fill="#e2e8f0" stroke="#000" stroke-width="4" />
-      <ellipse cx="360" cy="361" rx="4" ry="9" fill="#334155" />
-
-      <path d="M 308 606 Q 308 588 332 588 Q 356 588 358 604 Q 362 622 332 622 Q 308 622 308 606 Z" fill="#facc15" stroke="#000" stroke-width="4" />
-      <path d="M 326 602 Q 344 598 346 609 Q 336 616 324 610 Z" fill="#eab308" stroke="#000" stroke-width="3" />
-      <circle cx="318" cy="578" r="14" fill="#facc15" stroke="#000" stroke-width="4" />
-      <path d="M 305 576 L 291 581 L 305 586 Z" fill="#f97316" stroke="#000" stroke-width="3.5" stroke-linejoin="round" />
-      <circle cx="314" cy="575" r="3" fill="#000" />
-      <circle cx="313" cy="574" r="1" fill="#fff" />
+      <rect y="502" width="400" height="14" fill="#1e293b" stroke="#000" stroke-width="3"/>
+      <rect y="516" width="400" height="204" fill="url(#floorGrad)"/>
+      <line x1="0" y1="516" x2="400" y2="516" stroke="#000" stroke-width="5"/>
+      <ellipse cx="96" cy="630" rx="68" ry="14" fill="rgba(15,23,42,0.22)"/>
+      <ellipse cx="332" cy="628" rx="34" ry="8" fill="rgba(15,23,42,0.2)"/>
+      <rect x="66" y="422" width="24" height="115" fill="url(#chromeGrad)" stroke="#000" stroke-width="4"/>
+      <rect x="30" y="294" width="96" height="136" rx="16" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5"/>
+      <rect x="24" y="282" width="108" height="20" rx="9" fill="#ffffff" stroke="#000" stroke-width="5"/>
+      <rect x="65" y="270" width="26" height="12" rx="5" fill="url(#chromeGrad)" stroke="#000" stroke-width="4"/>
+      <line x1="44" y1="314" x2="44" y2="402" stroke="#bae6fd" stroke-width="6" stroke-linecap="round"/>
+      <path d="M 38 456 L 190 456 Q 198 518 134 538 L 142 618 L 38 618 Z" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="30" y="606" width="120" height="24" rx="11" fill="#ffffff" stroke="#000" stroke-width="5"/>
+      <rect x="32" y="444" width="164" height="17" rx="8" fill="#ffffff" stroke="#000" stroke-width="5"/>
+      <rect x="32" y="340" width="18" height="106" rx="9" fill="#ffffff" stroke="#000" stroke-width="5"/>
+      <rect x="206" y="495" width="10" height="105" rx="5" fill="#d97706" stroke="#000" stroke-width="3.5"/>
+      <path d="M 192 618 Q 192 592 211 592 Q 230 592 230 618 Z" fill="#ef4444" stroke="#000" stroke-width="4"/>
+      <rect x="292" y="362" width="82" height="14" rx="7" fill="url(#chromeGrad)" stroke="#000" stroke-width="4"/>
+      <path d="M 302 375 L 302 472 L 316 464 L 330 473 L 344 464 L 358 472 L 358 375 Z" fill="#ffffff" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="296" y="336" width="66" height="50" rx="12" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5"/>
+      <ellipse cx="360" cy="361" rx="10" ry="23" fill="#e2e8f0" stroke="#000" stroke-width="4"/>
+      <ellipse cx="360" cy="361" rx="4" ry="9" fill="#334155"/>
+      <path d="M 308 606 Q 308 588 332 588 Q 356 588 358 604 Q 362 622 332 622 Q 308 622 308 606 Z" fill="#facc15" stroke="#000" stroke-width="4"/>
+      <circle cx="318" cy="578" r="14" fill="#facc15" stroke="#000" stroke-width="4"/>
+      <path d="M 305 576 L 291 581 L 305 586 Z" fill="#f97316" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="314" cy="575" r="3" fill="#000"/>
     </svg>
 
     <div class="logo-box">
