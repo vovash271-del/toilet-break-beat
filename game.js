@@ -7,6 +7,7 @@ import { ROUNDS } from './rounds.js';
 let currentLang = localStorage.getItem('tbb_lang') || 'ru';
 let fxEnabled = localStorage.getItem('tbb_fx') !== 'false';
 let isPaused = false, sensorInitialized = false, activeRoundIndex = 0, isRecording = false, stopCurrentLoop = false;
+let adminUnlocked = false;
 let savedStars = JSON.parse(localStorage.getItem('tbb_stars') || '{}');
 let customNames = JSON.parse(localStorage.getItem('tbb_names') || '{}');
 
@@ -39,7 +40,6 @@ function setLanguage(lang) {
   renderRoundsMenu();
 }
 setLanguage(currentLang);
-
 const tSound = document.getElementById('toggle-sound'), tVibro = document.getElementById('toggle-vibro'), tFx = document.getElementById('toggle-fx');
 if (localStorage.getItem('tbb_sound') === 'false') { tSound.checked = false; sound.setSoundEnabled(false); }
 if (localStorage.getItem('tbb_vibro') === 'false') { tVibro.checked = false; sound.setVibroEnabled(false); }
@@ -68,6 +68,14 @@ document.getElementById('open-rounds-btn').addEventListener('click', () => { ren
 document.getElementById('close-rounds-btn').addEventListener('click', () => roundsModal.classList.add('hidden'));
 
 document.getElementById('open-admin-btn').addEventListener('click', () => {
+  if (!adminUnlocked) {
+    const pass = prompt('Введите пароль администратора:');
+    if (pass !== 'qaz0506qaz') {
+      if (pass !== null) alert('Неверный пароль!');
+      return;
+    }
+    adminUnlocked = true;
+  }
   settingsModal.classList.add('hidden');
   const box = document.getElementById('admin-rounds-fields'); box.innerHTML = '';
   ROUNDS.forEach((r, i) => {
@@ -90,9 +98,14 @@ document.getElementById('close-admin-btn').addEventListener('click', () => {
 document.getElementById('lang-ru').addEventListener('click', () => setLanguage('ru'));
 document.getElementById('lang-en').addEventListener('click', () => setLanguage('en'));
 tSound.addEventListener('change', e => { sound.setSoundEnabled(e.target.checked); localStorage.setItem('tbb_sound', e.target.checked); });
-tVibro.addEventListener('change', e => { sound.setVibroEnabled(e.target.checked); localStorage.setItem('tbb_vibro', e.target.checked); });
+tVibro.addEventListener('change', e => {
+  sound.setVibroEnabled(e.target.checked); localStorage.setItem('tbb_vibro', e.target.checked);
+  if (e.target.checked) {
+    sound.vibrate([60, 40, 60]);
+    if (!navigator.vibrate) alert('Ваш браузер (например Safari на iPhone) блокирует вибрацию на уровне системы.');
+  }
+});
 tFx.addEventListener('change', e => { fxEnabled = e.target.checked; localStorage.setItem('tbb_fx', e.target.checked); });
-
 document.querySelectorAll('.sens-btn').forEach(btn => btn.addEventListener('click', () => {
   tilt.setSensitivity(btn.dataset.sens); localStorage.setItem('tbb_sens', btn.dataset.sens);
   document.querySelectorAll('.sens-btn').forEach(b => b.classList.toggle('active', b === btn));
@@ -111,12 +124,13 @@ document.getElementById('record-mode-btn').addEventListener('click', () => {
 });
 document.getElementById('copy-record-btn').addEventListener('click', () => {
   const area = document.getElementById('recorded-output'); area.select(); navigator.clipboard.writeText(area.value);
-  document.getElementById('copy-record-btn').textContent = '✅ Скопировано!';
-  setTimeout(() => { document.getElementById('copy-record-btn').textContent = '📋 Скопировать код'; }, 1200);
+  document.getElementById('copy-record-btn').textContent = 'Скопировано!';
+  setTimeout(() => { document.getElementById('copy-record-btn').textContent = 'Скопировать код'; }, 1200);
 });
 document.getElementById('close-record-btn').addEventListener('click', () => {
   document.getElementById('recorder-modal').classList.add('hidden'); showScreen('start');
 });
+
 function showScreen(name) {
   Object.values(screens).forEach(s => s.classList.remove('active'));
   screens[name].classList.add('active');
@@ -130,13 +144,35 @@ async function startSelectedRound(index, recordMode = false) {
   isPaused = false; showScreen('game'); runRound(index);
 }
 
+// Автогенерация нот на всю длину трека, чтобы стрелочки шли до самого конца песни
+function buildFullTrackNotes(baseNotes, totalTrackBeats, isFastPhaseBeat) {
+  const list = JSON.parse(JSON.stringify(baseNotes));
+  let lastBeat = list.length > 0 ? list[list.length - 1].beat + (list[list.length - 1].holdBeats || 1) : 2;
+  const dirs = ['left', 'forward', 'right'];
+  let stepIdx = 0;
+
+  while (lastBeat < totalTrackBeats - 3) {
+    const isFast = lastBeat >= isFastPhaseBeat;
+    const gap = isFast ? (stepIdx % 3 === 0 ? 1.5 : 1.0) : 2.0;
+    lastBeat = Number((lastBeat + gap).toFixed(2));
+    const dir = dirs[(stepIdx + Math.floor(lastBeat)) % 3];
+    const note = { beat: lastBeat, dir };
+    if (stepIdx % 5 === 3 && lastBeat + 2 < totalTrackBeats - 2) {
+      note.holdBeats = isFast ? 1.5 : 2.0;
+      lastBeat += note.holdBeats;
+    }
+    list.push(note);
+    stepIdx++;
+  }
+  return list;
+}
+
 async function runRound(index) {
   const texts = LANG[currentLang], rData = ROUNDS[index];
-  const notes = isRecording ? [] : JSON.parse(JSON.stringify(rData.notes));
   let score = 0, playerHits = 0, recordedNotes = [], activeHold = null;
 
-  overlay.title.textContent = isRecording ? '🎙 ЗАПИСЬ РИТМА' : getRoundTitle(index);
-  overlay.sub.textContent = isRecording ? 'Нажимай стрелки ⬅ ⬆ ➡ под бит!' : texts.getReady;
+  overlay.title.textContent = isRecording ? 'ЗАПИСЬ РИТМА' : getRoundTitle(index);
+  overlay.sub.textContent = isRecording ? 'Нажимай стрелки под бит!' : texts.getReady;
   overlay.box.classList.remove('hidden');
 
   await sound.loadTrack(rData.audioFile);
@@ -149,12 +185,14 @@ async function runRound(index) {
     if (!isPaused) sound.play();
 
     const beatDur = 60 / rData.bpm;
-    // Длительность раунда подстраивается под полную длину MP3-трека (если трек загружен)
     const trackDuration = (sound.hasAudioFile && sound.audio.duration && isFinite(sound.audio.duration))
       ? sound.audio.duration
       : rData.totalBeats * beatDur;
 
-    const accelStartTime = trackDuration * 0.5; // Плавный разгон начинается ровно с середины песни
+    const totalTrackBeats = trackDuration / beatDur;
+    const accelStartTime = trackDuration * 0.5;
+    const notes = isRecording ? [] : buildFullTrackNotes(rData.notes, totalTrackBeats, totalTrackBeats * 0.5);
+
     let vTime = 0, lastFrame = performance.now(), lastKnock = -1, knockPulse = 0, hitFb = null, fbTimer = 0, fbSpeed = rData.startSpeed;
 
     function loop(now) {
@@ -198,7 +236,7 @@ async function runRound(index) {
         notes.forEach(n => {
           const diff = Math.abs(vTime - n.beat * beatDur);
           if (!n.hit && diff <= 0.22 && tilt.currentDirection === n.dir) {
-            n.hit = true; playerHits++; score += 100; sound.vibrate(25); hitFb = n.dir; fbTimer = 0.15;
+            n.hit = true; playerHits++; score += 100; sound.vibrate(30); hitFb = n.dir; fbTimer = 0.15;
           }
           if (n.hit && n.holdBeats && vTime <= (n.beat + n.holdBeats) * beatDur && tilt.currentDirection === n.dir) {
             score += Math.round(dt * 150); hitFb = n.dir; fbTimer = 0.08;
