@@ -6,107 +6,83 @@ import { ROUNDS } from './rounds.js';
 
 let currentLang = localStorage.getItem('tbb_lang') || 'ru';
 let fxEnabled = localStorage.getItem('tbb_fx') !== 'false';
-let isPaused = false, sensorInitialized = false, activeRoundIndex = 0;
+let isPaused = false, sensorInitialized = false, activeRoundIndex = 0, isRecording = false;
 let savedStars = JSON.parse(localStorage.getItem('tbb_stars') || '{}');
 
-const tilt = new TiltController();
-const sound = new SoundEngine();
-const canvas = document.getElementById('game-canvas');
-const renderer = new GameRenderer(canvas);
-
-const screens = {
-  start: document.getElementById('start-screen'),
-  game: document.getElementById('game-screen'),
-  end: document.getElementById('end-screen')
-};
-
-const overlay = {
-  box: document.getElementById('round-overlay'),
-  title: document.getElementById('overlay-title'),
-  sub: document.getElementById('overlay-sub')
-};
-
+const tilt = new TiltController(), sound = new SoundEngine();
+const canvas = document.getElementById('game-canvas'), renderer = new GameRenderer(canvas);
+const screens = { start: document.getElementById('start-screen'), game: document.getElementById('game-screen'), end: document.getElementById('end-screen') };
+const overlay = { box: document.getElementById('round-overlay'), title: document.getElementById('overlay-title'), sub: document.getElementById('overlay-sub') };
 const settingsModal = document.getElementById('settings-modal');
-const toggleSound = document.getElementById('toggle-sound');
-const toggleVibro = document.getElementById('toggle-vibro');
-const toggleFx = document.getElementById('toggle-fx');
-const sensButtons = document.querySelectorAll('.sens-btn');
-const recalibrateBtn = document.getElementById('recalibrate-btn');
 
 function renderRoundsMenu() {
-  const container = document.getElementById('rounds-list');
-  container.innerHTML = '';
-
-  ROUNDS.forEach((round, idx) => {
-    const starsCount = savedStars[idx] || 0;
-    const starsText = starsCount > 0 ? '⭐'.repeat(starsCount) : '☆☆☆';
-    const card = document.createElement('button');
+  const c = document.getElementById('rounds-list'); c.innerHTML = '';
+  ROUNDS.forEach((r, idx) => {
+    const st = savedStars[idx] || 0, card = document.createElement('button');
     card.className = 'round-card';
-    card.innerHTML = `
-      <div class="round-card-info">
-        <span class="round-card-title">${round.title[currentLang]}</span>
-        <span class="round-card-meta">${round.bpm} BPM • ${round.startSpeed}x → ${round.endSpeed}x</span>
-      </div>
-      <div class="round-card-right">
-        <span class="round-stars">${starsText}</span>
-        <span class="play-badge">▶</span>
-      </div>
-    `;
-    card.addEventListener('click', () => startSelectedRound(idx));
-    container.appendChild(card);
+    card.innerHTML = `<div class="round-card-info"><span class="round-card-title">${r.title[currentLang]}</span><span class="round-card-meta">${r.bpm} BPM • ${r.startSpeed}x → ${r.endSpeed}x</span></div><div class="round-card-right"><span class="round-stars">${st > 0 ? '⭐'.repeat(st) : '☆☆☆'}</span><span class="play-badge">▶</span></div>`;
+    card.addEventListener('click', () => startSelectedRound(idx, false));
+    c.appendChild(card);
   });
 }
 
 function setLanguage(lang) {
-  currentLang = lang;
-  localStorage.setItem('tbb_lang', lang);
+  currentLang = lang; localStorage.setItem('tbb_lang', lang);
   document.getElementById('lang-ru').classList.toggle('active', lang === 'ru');
   document.getElementById('lang-en').classList.toggle('active', lang === 'en');
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (LANG[lang][key]) el.textContent = LANG[lang][key];
-  });
+  document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (LANG[lang][k]) el.textContent = LANG[lang][k]; });
   renderRoundsMenu();
 }
-
 setLanguage(currentLang);
 
-if (localStorage.getItem('tbb_sound') === 'false') { toggleSound.checked = false; sound.setSoundEnabled(false); }
-if (localStorage.getItem('tbb_vibro') === 'false') { toggleVibro.checked = false; sound.setVibroEnabled(false); }
-toggleFx.checked = fxEnabled;
+const tSound = document.getElementById('toggle-sound'), tVibro = document.getElementById('toggle-vibro'), tFx = document.getElementById('toggle-fx');
+if (localStorage.getItem('tbb_sound') === 'false') { tSound.checked = false; sound.setSoundEnabled(false); }
+if (localStorage.getItem('tbb_vibro') === 'false') { tVibro.checked = false; sound.setVibroEnabled(false); }
+tFx.checked = fxEnabled;
 
 const savedSens = localStorage.getItem('tbb_sens') || 'med';
 tilt.setSensitivity(savedSens);
-sensButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.sens === savedSens));
+document.querySelectorAll('.sens-btn').forEach(b => b.classList.toggle('active', b.dataset.sens === savedSens));
 
 document.getElementById('settings-btn').addEventListener('click', () => {
   settingsModal.classList.remove('hidden');
   if (screens.game.classList.contains('active')) { isPaused = true; sound.pause(); }
 });
-
 document.getElementById('close-settings-btn').addEventListener('click', () => {
   settingsModal.classList.add('hidden');
   if (isPaused) { isPaused = false; sound.play(); }
 });
-
 document.getElementById('lang-ru').addEventListener('click', () => setLanguage('ru'));
 document.getElementById('lang-en').addEventListener('click', () => setLanguage('en'));
-toggleSound.addEventListener('change', (e) => { sound.setSoundEnabled(e.target.checked); localStorage.setItem('tbb_sound', e.target.checked); });
-toggleVibro.addEventListener('change', (e) => { sound.setVibroEnabled(e.target.checked); localStorage.setItem('tbb_vibro', e.target.checked); if (e.target.checked) sound.vibrate(40); });
-toggleFx.addEventListener('change', (e) => { fxEnabled = e.target.checked; localStorage.setItem('tbb_fx', e.target.checked); });
+tSound.addEventListener('change', e => { sound.setSoundEnabled(e.target.checked); localStorage.setItem('tbb_sound', e.target.checked); });
+tVibro.addEventListener('change', e => { sound.setVibroEnabled(e.target.checked); localStorage.setItem('tbb_vibro', e.target.checked); });
+tFx.addEventListener('change', e => { fxEnabled = e.target.checked; localStorage.setItem('tbb_fx', e.target.checked); });
 
-sensButtons.forEach(btn => {
-  btn.addEventListener('click', () => {
-    const level = btn.dataset.sens;
-    tilt.setSensitivity(level); localStorage.setItem('tbb_sens', level);
-    sensButtons.forEach(b => b.classList.toggle('active', b === btn));
-  });
+document.querySelectorAll('.sens-btn').forEach(btn => btn.addEventListener('click', () => {
+  tilt.setSensitivity(btn.dataset.sens); localStorage.setItem('tbb_sens', btn.dataset.sens);
+  document.querySelectorAll('.sens-btn').forEach(b => b.classList.toggle('active', b === btn));
+}));
+
+const recalBtn = document.getElementById('recalibrate-btn');
+recalBtn.addEventListener('click', () => {
+  tilt.calibrate(); sound.vibrate(30); recalBtn.textContent = LANG[currentLang].calibratedDone;
+  setTimeout(() => { recalBtn.textContent = LANG[currentLang].recalibrateBtn; }, 1000);
 });
 
-recalibrateBtn.addEventListener('click', () => {
-  tilt.calibrate(); sound.vibrate(30);
-  recalibrateBtn.textContent = LANG[currentLang].calibratedDone;
-  setTimeout(() => { recalibrateBtn.textContent = LANG[currentLang].recalibrateBtn; }, 1000);
+document.getElementById('record-mode-btn').addEventListener('click', () => {
+  const num = prompt('Введи номер раунда для записи (1, 2 или 3):', '1');
+  const idx = parseInt(num, 10) - 1;
+  if (idx >= 0 && idx < ROUNDS.length) { settingsModal.classList.add('hidden'); startSelectedRound(idx, true); }
+});
+
+document.getElementById('copy-record-btn').addEventListener('click', () => {
+  const area = document.getElementById('recorded-output');
+  area.select(); navigator.clipboard.writeText(area.value);
+  document.getElementById('copy-record-btn').textContent = '✅ Скопировано!';
+  setTimeout(() => { document.getElementById('copy-record-btn').textContent = '📋 Скопировать код'; }, 1200);
+});
+document.getElementById('close-record-btn').addEventListener('click', () => {
+  document.getElementById('recorder-modal').classList.add('hidden'); showScreen('start');
 });
 function showScreen(name) {
   Object.values(screens).forEach(s => s.classList.remove('active'));
@@ -115,146 +91,113 @@ function showScreen(name) {
   if (name === 'start') renderRoundsMenu();
 }
 
-async function startSelectedRound(index) {
-  activeRoundIndex = index;
-  sound.initContext();
-  if (!sensorInitialized) {
-    await tilt.init();
-    sensorInitialized = true;
-  }
-  isPaused = false;
-  showScreen('game');
-  runRound(index);
+async function startSelectedRound(index, recordMode = false) {
+  activeRoundIndex = index; isRecording = recordMode; sound.initContext();
+  if (!sensorInitialized) { await tilt.init(); sensorInitialized = true; }
+  isPaused = false; showScreen('game'); runRound(index);
 }
 
 async function runRound(index) {
-  const texts = LANG[currentLang];
-  const roundData = ROUNDS[index];
-  const notes = JSON.parse(JSON.stringify(roundData.notes));
+  const texts = LANG[currentLang], rData = ROUNDS[index];
+  const notes = isRecording ? [] : JSON.parse(JSON.stringify(rData.notes));
+  let score = 0, playerHits = 0, recordedNotes = [], activeHold = null;
 
-  let score = 0, playerHits = 0;
-  const totalPossibleHits = notes.length;
-
-  overlay.title.textContent = roundData.title[currentLang];
-  overlay.sub.textContent = texts.getReady;
+  overlay.title.textContent = isRecording ? '🎙 ЗАПИСЬ РИТМА' : rData.title[currentLang];
+  overlay.sub.textContent = isRecording ? 'Нажимай стрелки ⬅ ⬆ ➡ под бит!' : texts.getReady;
   overlay.box.classList.remove('hidden');
 
-  await sound.loadTrack(roundData.audioFile);
+  await sound.loadTrack(rData.audioFile);
   if (!sound.hasAudioFile) overlay.sub.textContent = texts.noAudio;
-
   tilt.calibrate();
 
   setTimeout(() => {
     overlay.box.classList.add('hidden');
     if (!isPaused) sound.play();
-
-    const beatDuration = 60 / roundData.bpm;
-    let virtualTime = 0, lastFrameTime = performance.now();
-    let lastKnockBeat = -1, knockPulse = 0;
-    let hitFeedback = null, feedbackTimer = 0;
-    let currentSpeedFallback = roundData.startSpeed;
+    const beatDur = 60 / rData.bpm;
+    let vTime = 0, lastFrame = performance.now(), lastKnock = -1, knockPulse = 0, hitFb = null, fbTimer = 0, fbSpeed = rData.startSpeed;
 
     function loop(now) {
-      const dt = (now - lastFrameTime) / 1000;
-      lastFrameTime = now;
-
+      const dt = (now - lastFrame) / 1000; lastFrame = now;
       if (isPaused) { requestAnimationFrame(loop); return; }
 
-      const activeTexts = LANG[currentLang];
-      const currentSpeed = sound.hasAudioFile ? sound.audio.playbackRate : currentSpeedFallback;
+      const curSpeed = sound.hasAudioFile ? sound.audio.playbackRate : fbSpeed;
+      if (sound.hasAudioFile && !sound.audio.paused) vTime = sound.audio.currentTime;
+      else vTime += dt * curSpeed;
 
-      if (sound.hasAudioFile && !sound.audio.paused) {
-        virtualTime = sound.audio.currentTime;
-      } else {
-        virtualTime += dt * currentSpeed;
-      }
+      const curBeat = vTime / beatDur;
+      const isFast = !isRecording && curBeat >= rData.accelStartBeat;
 
-      const currentBeat = virtualTime / beatDuration;
-      const isFast = currentBeat >= roundData.accelStartBeat;
-
-      let speed = roundData.startSpeed;
+      let speed = rData.startSpeed;
       if (isFast) {
-        const accelProgress = Math.min((currentBeat - roundData.accelStartBeat) / (roundData.totalBeats - roundData.accelStartBeat), 1);
-        speed = roundData.startSpeed + (roundData.endSpeed - roundData.startSpeed) * accelProgress;
+        const prog = Math.min((curBeat - rData.accelStartBeat) / (rData.totalBeats - rData.accelStartBeat), 1);
+        speed = rData.startSpeed + (rData.endSpeed - rData.startSpeed) * prog;
         sound.setSpeed(Number(speed.toFixed(2)));
-
-        const knockStep = Math.floor(currentBeat / 4);
-        if (knockStep !== lastKnockBeat) {
-          lastKnockBeat = knockStep;
-          knockPulse = 1.0;
-          sound.playKnockSound();
-        }
+        const kStep = Math.floor(curBeat / 4);
+        if (kStep !== lastKnock) { lastKnock = kStep; knockPulse = 1; sound.playKnockSound(); }
       }
-      currentSpeedFallback = speed;
+      fbSpeed = speed;
 
       if (knockPulse > 0) knockPulse = Math.max(0, knockPulse - dt * 1.4);
-      if (feedbackTimer > 0) feedbackTimer -= dt;
-      else hitFeedback = null;
+      if (fbTimer > 0) fbTimer -= dt; else hitFb = null;
 
-      notes.forEach(note => {
-        const noteTime = note.beat * beatDuration;
-        const diff = Math.abs(virtualTime - noteTime);
-
-        if (!note.hit && diff <= 0.22 && tilt.currentDirection === note.dir) {
-          note.hit = true;
-          playerHits++;
-          score += 100;
-          sound.vibrate(25);
-          hitFeedback = note.dir;
-          feedbackTimer = 0.15;
+      if (isRecording) {
+        const dir = tilt.currentDirection;
+        if (dir !== 'center' && !activeHold) {
+          activeHold = { beat: Number(curBeat.toFixed(2)), dir, startTime: vTime };
+          hitFb = dir; fbTimer = 0.15;
+        } else if (activeHold && dir !== activeHold.dir) {
+          const heldBeats = Number(((vTime - activeHold.startTime) / beatDur).toFixed(2));
+          const item = { beat: activeHold.beat, dir: activeHold.dir };
+          if (heldBeats >= 0.8) item.holdBeats = heldBeats;
+          recordedNotes.push(item);
+          activeHold = dir !== 'center' ? { beat: Number(curBeat.toFixed(2)), dir, startTime: vTime } : null;
         }
-
-        if (note.hit && note.holdBeats) {
-          const endTime = (note.beat + note.holdBeats) * beatDuration;
-          if (virtualTime <= endTime && tilt.currentDirection === note.dir) {
-            score += Math.round(dt * 150);
-            hitFeedback = note.dir;
-            feedbackTimer = 0.08;
+      } else {
+        notes.forEach(n => {
+          const diff = Math.abs(vTime - n.beat * beatDur);
+          if (!n.hit && diff <= 0.22 && tilt.currentDirection === n.dir) {
+            n.hit = true; playerHits++; score += 100; sound.vibrate(25); hitFb = n.dir; fbTimer = 0.15;
           }
-        }
-      });
-
-      renderer.draw({
-        isFast, fxEnabled, knockPulse, score,
-        roundNum: index + 1, totalRounds: ROUNDS.length,
-        notes, currentTime: virtualTime, beatDuration,
-        activeDir: tilt.currentDirection, hitFeedback, texts: activeTexts
-      });
-
-      if (currentBeat >= roundData.totalBeats) {
-        sound.pause();
-        finishRound(index, score, playerHits, totalPossibleHits);
-        return;
+          if (n.hit && n.holdBeats && vTime <= (n.beat + n.holdBeats) * beatDur && tilt.currentDirection === n.dir) {
+            score += Math.round(dt * 150); hitFb = n.dir; fbTimer = 0.08;
+          }
+        });
       }
 
+      renderer.draw({
+        isFast, fxEnabled, knockPulse, score: isRecording ? recordedNotes.length : score,
+        roundNum: index + 1, totalRounds: ROUNDS.length, notes,
+        currentTime: vTime, beatDuration: beatDur, activeDir: tilt.currentDirection, hitFeedback: hitFb, texts: LANG[currentLang]
+      });
+
+      if (curBeat >= rData.totalBeats || (sound.hasAudioFile && sound.audio.ended)) {
+        sound.pause();
+        if (isRecording) {
+          isRecording = false;
+          const formatted = 'notes: [\n' + recordedNotes.map(n => '      ' + JSON.stringify(n).replace(/"/g, "'")).join(',\n') + '\n    ]';
+          document.getElementById('recorded-output').value = formatted;
+          document.getElementById('recorder-modal').classList.remove('hidden');
+        } else {
+          finishRound(index, score, playerHits, notes.length);
+        }
+        return;
+      }
       requestAnimationFrame(loop);
     }
-
     requestAnimationFrame(loop);
   }, 1500);
 }
 
-function finishRound(index, score, playerHits, totalPossibleHits) {
-  const texts = LANG[currentLang];
-  showScreen('end');
-
-  const accuracy = totalPossibleHits > 0 ? Math.round((playerHits / totalPossibleHits) * 100) : 0;
-  let starsCount = 1;
-  if (accuracy >= 85) starsCount = 3;
-  else if (accuracy >= 50) starsCount = 2;
-
-  if (!savedStars[index] || starsCount > savedStars[index]) {
-    savedStars[index] = starsCount;
-    localStorage.setItem('tbb_stars', JSON.stringify(savedStars));
-  }
-
+function finishRound(index, score, hits, total) {
+  const texts = LANG[currentLang]; showScreen('end');
+  const acc = total > 0 ? Math.round((hits / total) * 100) : 0;
+  const stars = acc >= 85 ? 3 : (acc >= 50 ? 2 : 1);
+  if (!savedStars[index] || stars > savedStars[index]) { savedStars[index] = stars; localStorage.setItem('tbb_stars', JSON.stringify(savedStars)); }
   document.getElementById('end-round-title').textContent = ROUNDS[index].title[currentLang];
-  document.getElementById('stars-container').textContent = '⭐'.repeat(starsCount);
+  document.getElementById('stars-container').textContent = '⭐'.repeat(stars);
   document.getElementById('final-score-text').textContent = `${texts.score}: ${score}`;
-  document.getElementById('final-acc-text').textContent = `${texts.accuracy}: ${accuracy}%`;
-
-  const nextBtn = document.getElementById('next-round-btn');
-  nextBtn.style.display = (index + 1 < ROUNDS.length) ? 'block' : 'none';
+  document.getElementById('final-acc-text').textContent = `${texts.accuracy}: ${acc}%`;
+  document.getElementById('next-round-btn').style.display = (index + 1 < ROUNDS.length) ? 'block' : 'none';
 }
 
 document.getElementById('next-round-btn').addEventListener('click', () => startSelectedRound(activeRoundIndex + 1));
