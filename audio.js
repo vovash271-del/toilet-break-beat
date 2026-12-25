@@ -57,32 +57,32 @@ export class SoundEngine {
   }
 
   setSpeed(rate) {
-    if (this.hasAudioFile) {
+    if (this.hasAudioFile && Math.abs(this.audio.playbackRate - rate) >= 0.04) {
       this.audio.playbackRate = rate;
     }
   }
 
   playKnockSound() {
-    this.vibrate([45, 90, 45]);
+    this.vibrate([35, 70, 35]);
     if (!this.soundEnabled) return;
 
     this.initContext();
     const now = this.ctx.currentTime;
 
-    [0, 0.16].forEach((offset) => {
+    [0, 0.15, 0.3].forEach((offset) => {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(140, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(45, now + offset + 0.09);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(90, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(32, now + offset + 0.11);
 
-      gain.gain.setValueAtTime(0.9, now + offset);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.1);
+      gain.gain.setValueAtTime(0.22, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.005, now + offset + 0.12);
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
       osc.start(now + offset);
-      osc.stop(now + offset + 0.11);
+      osc.stop(now + offset + 0.13);
     });
   }
 }
