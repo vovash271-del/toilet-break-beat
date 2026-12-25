@@ -7,7 +7,13 @@ export const LANG = {
     forward: 'ВПЕРЁД',
     right: 'ПРАВО',
     hold: 'ДЕРЖИ!',
-    knock: 'ТУК-ТУК!',
+    knockPhrases: [
+      'ВЫХОДИ УЖЕ!',
+      'СКОЛЬКО МОЖНО?!',
+      'Я ЩАС ВЫЛОМАЮ!',
+      'ДАВАЙ БЫСТРЕЕ!',
+      'ЭЙ, ОТКРЫВАЙ!'
+    ],
     score: 'СЧЁТ',
     round: 'РАУНД',
     getReady: 'Держи телефон удобно — калибровка!',
@@ -39,7 +45,13 @@ export const LANG = {
     forward: 'FORWARD',
     right: 'RIGHT',
     hold: 'HOLD!',
-    knock: 'KNOCK KNOCK!',
+    knockPhrases: [
+      'GET OUT NOW!',
+      'HURRY UP!',
+      "I'LL BREAK IN!",
+      'OPEN THE DOOR!',
+      'COME ON ALREADY!'
+    ],
     score: 'SCORE',
     round: 'ROUND',
     getReady: 'Hold phone steady — calibrating!',
