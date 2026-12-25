@@ -22,14 +22,14 @@
       </div>
     </div>
 
-    <button id="settings-btn" class="gear-btn" aria-label="Settings">⚙️</button>
+    <button id="settings-btn" class="gear-btn" aria-label="Settings">⚙</button>
 
     <div id="settings-modal" class="modal hidden">
       <div class="modal-card">
         <h3 data-i18n="settingsTitle">НАСТРОЙКИ</h3>
 
         <div class="setting-row">
-          <span data-i18n="langLabel">🌐 Язык</span>
+          <span data-i18n="langLabel">Язык</span>
           <div class="lang-inline">
             <button type="button" id="lang-ru" class="lang-btn active">RU</button>
             <button type="button" id="lang-en" class="lang-btn">EN</button>
@@ -37,25 +37,25 @@
         </div>
 
         <label class="setting-row">
-          <span data-i18n="soundLabel">🔊 Звук</span>
+          <span data-i18n="soundLabel">Звук</span>
           <input type="checkbox" id="toggle-sound" checked />
           <span class="toggle-pill"></span>
         </label>
 
         <label class="setting-row">
-          <span data-i18n="vibroLabel">📳 Вибрация</span>
+          <span data-i18n="vibroLabel">Вибрация</span>
           <input type="checkbox" id="toggle-vibro" checked />
           <span class="toggle-pill"></span>
         </label>
 
         <label class="setting-row">
-          <span data-i18n="fxLabel">⚡ Тряска экрана</span>
+          <span data-i18n="fxLabel">Тряска экрана</span>
           <input type="checkbox" id="toggle-fx" checked />
           <span class="toggle-pill"></span>
         </label>
 
         <div class="setting-row column-row">
-          <span data-i18n="sensLabel">📱 Чувствительность</span>
+          <span data-i18n="sensLabel">Чувствительность</span>
           <div class="sens-group">
             <button type="button" class="sens-btn" data-sens="low" data-i18n="sensLow">Низк.</button>
             <button type="button" class="sens-btn active" data-sens="med" data-i18n="sensMed">Сред.</button>
@@ -63,9 +63,9 @@
           </div>
         </div>
 
-        <button type="button" id="recalibrate-btn" class="calibrate-btn" data-i18n="recalibrateBtn">🎯 Откалибровать центр</button>
-        <button type="button" id="open-admin-btn" class="calibrate-btn admin-open-btn" data-i18n="adminBtn">👑 Режим админа</button>
-        <button type="button" id="quit-to-menu-btn" class="calibrate-btn quit-btn hidden" data-i18n="menuBtn">🏠 В главное меню</button>
+        <button type="button" id="recalibrate-btn" class="calibrate-btn" data-i18n="recalibrateBtn">Откалибровать центр</button>
+        <button type="button" id="open-admin-btn" class="calibrate-btn admin-open-btn" data-i18n="adminBtn">Режим админа</button>
+        <button type="button" id="quit-to-menu-btn" class="calibrate-btn quit-btn hidden" data-i18n="menuBtn">В главное меню</button>
         <button id="close-settings-btn" class="main-btn small-btn" data-i18n="closeBtn">ГОТОВО</button>
       </div>
     </div>
@@ -80,21 +80,21 @@
 
     <div id="admin-modal" class="modal hidden">
       <div class="modal-card">
-        <h3>👑 РЕЖИМ АДМИНА</h3>
-        <p style="font-size:0.8rem; color:#475569; margin-bottom:10px;">Переименуй раунды или запиши ритм под полный трек:</p>
+        <h3>РЕЖИМ АДМИНА</h3>
+        <p style="font-size:0.8rem; color:#475569; margin-bottom:10px;">Переименуй раунды или запиши свой ритм:</p>
         <div id="admin-rounds-fields" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
-        <button type="button" id="save-admin-btn" class="main-btn small-btn">💾 Сохранить названия</button>
-        <button type="button" id="record-mode-btn" class="calibrate-btn record-btn" style="margin-top:10px;">🎙 Записать ритм трека</button>
+        <button type="button" id="save-admin-btn" class="main-btn small-btn">Сохранить названия</button>
+        <button type="button" id="record-mode-btn" class="calibrate-btn record-btn" style="margin-top:10px;">Записать ритм трека</button>
         <button type="button" id="close-admin-btn" class="secondary-btn">Назад</button>
       </div>
     </div>
 
     <div id="recorder-modal" class="modal hidden">
       <div class="modal-card">
-        <h3>🎙 Ритм записан!</h3>
+        <h3>Ритм записан</h3>
         <p style="font-size:0.82rem; margin-bottom:8px; color:#475569;">Скопируй и вставь в <b>rounds.js</b>:</p>
         <textarea id="recorded-output" rows="7" style="width:100%; font-family:monospace; font-size:0.78rem; padding:8px; border:3px solid #000; border-radius:12px; margin-bottom:10px;"></textarea>
-        <button type="button" id="copy-record-btn" class="main-btn small-btn">📋 Скопировать код</button>
+        <button type="button" id="copy-record-btn" class="main-btn small-btn">Скопировать код</button>
         <button type="button" id="close-record-btn" class="secondary-btn" style="margin-top:8px;">Закрыть</button>
       </div>
     </div>
@@ -144,8 +144,8 @@
       </div>
 
       <div class="home-actions">
-        <button id="play-now-btn" class="main-btn big-play-btn" data-i18n="playBtn">▶ ИГРАТЬ</button>
-        <button id="open-rounds-btn" class="secondary-btn rounds-open-btn" data-i18n="selectRound">📋 ВЫБРАТЬ РАУНД</button>
+        <button id="play-now-btn" class="main-btn big-play-btn" data-i18n="playBtn">ИГРАТЬ</button>
+        <button id="open-rounds-btn" class="secondary-btn rounds-open-btn" data-i18n="selectRound">ВЫБРАТЬ РАУНД</button>
       </div>
     </div>
 
@@ -165,9 +165,9 @@
         <p id="final-acc-text">Точность: 100%</p>
       </div>
       <div class="end-buttons">
-        <button id="next-round-btn" class="main-btn" data-i18n="nextRoundBtn">СЛЕДУЮЩИЙ РАУНД ➡️</button>
-        <button id="restart-btn" class="secondary-btn" data-i18n="playAgain">ЗАНОВО 🔄</button>
-        <button id="menu-btn" class="secondary-btn" data-i18n="menuBtn">В МЕНЮ 🏠</button>
+        <button id="next-round-btn" class="main-btn" data-i18n="nextRoundBtn">СЛЕДУЮЩИЙ РАУНД</button>
+        <button id="restart-btn" class="secondary-btn" data-i18n="playAgain">ЗАНОВО</button>
+        <button id="menu-btn" class="secondary-btn" data-i18n="menuBtn">В МЕНЮ</button>
       </div>
     </div>
   </div>
