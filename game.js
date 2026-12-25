@@ -16,6 +16,15 @@ const canvas = document.getElementById('game-canvas'), renderer = new GameRender
 const screens = { start: document.getElementById('start-screen'), game: document.getElementById('game-screen'), end: document.getElementById('end-screen') };
 const overlay = { box: document.getElementById('round-overlay'), title: document.getElementById('overlay-title'), sub: document.getElementById('overlay-sub') };
 const settingsModal = document.getElementById('settings-modal'), roundsModal = document.getElementById('rounds-modal'), adminModal = document.getElementById('admin-modal');
+const transitionEl = document.getElementById('transition-screen');
+
+function transitionTo(callback) {
+  transitionEl.classList.add('active');
+  setTimeout(() => {
+    callback();
+    setTimeout(() => transitionEl.classList.remove('active'), 450);
+  }, 400);
+}
 
 function getRoundTitle(idx) {
   return customNames[idx] && customNames[idx].trim() ? customNames[idx] : ROUNDS[idx].title[currentLang];
@@ -60,7 +69,8 @@ document.getElementById('close-settings-btn').addEventListener('click', () => {
   if (isPaused) { isPaused = false; sound.play(); }
 });
 document.getElementById('quit-to-menu-btn').addEventListener('click', () => {
-  settingsModal.classList.add('hidden'); isPaused = false; stopCurrentLoop = true; sound.pause(); showScreen('start');
+  settingsModal.classList.add('hidden'); isPaused = false; stopCurrentLoop = true; sound.pause();
+  transitionTo(() => showScreen('start'));
 });
 
 document.getElementById('play-now-btn').addEventListener('click', () => startSelectedRound(0, false));
@@ -100,10 +110,7 @@ document.getElementById('lang-en').addEventListener('click', () => setLanguage('
 tSound.addEventListener('change', e => { sound.setSoundEnabled(e.target.checked); localStorage.setItem('tbb_sound', e.target.checked); });
 tVibro.addEventListener('change', e => {
   sound.setVibroEnabled(e.target.checked); localStorage.setItem('tbb_vibro', e.target.checked);
-  if (e.target.checked) {
-    sound.vibrate([60, 40, 60]);
-    if (!navigator.vibrate) alert('Ваш браузер (например Safari на iPhone) блокирует вибрацию на уровне системы.');
-  }
+  if (e.target.checked) sound.vibrate([60, 40, 60]);
 });
 tFx.addEventListener('change', e => { fxEnabled = e.target.checked; localStorage.setItem('tbb_fx', e.target.checked); });
 document.querySelectorAll('.sens-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -128,7 +135,7 @@ document.getElementById('copy-record-btn').addEventListener('click', () => {
   setTimeout(() => { document.getElementById('copy-record-btn').textContent = 'Скопировать код'; }, 1200);
 });
 document.getElementById('close-record-btn').addEventListener('click', () => {
-  document.getElementById('recorder-modal').classList.add('hidden'); showScreen('start');
+  document.getElementById('recorder-modal').classList.add('hidden'); transitionTo(() => showScreen('start'));
 });
 
 function showScreen(name) {
@@ -141,28 +148,38 @@ function showScreen(name) {
 async function startSelectedRound(index, recordMode = false) {
   activeRoundIndex = index; isRecording = recordMode; stopCurrentLoop = false; sound.initContext();
   if (!sensorInitialized) { await tilt.init(); sensorInitialized = true; }
-  isPaused = false; showScreen('game'); runRound(index);
+  isPaused = false;
+  transitionTo(() => { showScreen('game'); runRound(index); });
 }
 
-// Автогенерация нот на всю длину трека, чтобы стрелочки шли до самого конца песни
-function buildFullTrackNotes(baseNotes, totalTrackBeats, isFastPhaseBeat) {
-  const list = JSON.parse(JSON.stringify(baseNotes));
-  let lastBeat = list.length > 0 ? list[list.length - 1].beat + (list[list.length - 1].holdBeats || 1) : 2;
-  const dirs = ['left', 'forward', 'right'];
-  let stepIdx = 0;
+// Уникальные и усложнённые паттерны ритма для каждого из 3 раундов на всю длину трека
+function buildRoundNotes(roundIdx, totalBeats, fastBeat) {
+  const list = [];
+  let beat = 2.0, step = 0;
+  const patterns = [
+    ['left', 'right', 'forward', 'left', 'forward', 'right'],
+    ['left', 'left', 'right', 'forward', 'right', 'right', 'left', 'forward'],
+    ['left', 'forward', 'right', 'forward', 'left', 'right', 'left', 'forward', 'right']
+  ];
+  const pat = patterns[roundIdx] || patterns[0];
 
-  while (lastBeat < totalTrackBeats - 3) {
-    const isFast = lastBeat >= isFastPhaseBeat;
-    const gap = isFast ? (stepIdx % 3 === 0 ? 1.5 : 1.0) : 2.0;
-    lastBeat = Number((lastBeat + gap).toFixed(2));
-    const dir = dirs[(stepIdx + Math.floor(lastBeat)) % 3];
-    const note = { beat: lastBeat, dir };
-    if (stepIdx % 5 === 3 && lastBeat + 2 < totalTrackBeats - 2) {
-      note.holdBeats = isFast ? 1.5 : 2.0;
-      lastBeat += note.holdBeats;
+  while (beat < totalBeats - 3.5) {
+    const isFast = beat >= fastBeat;
+    const dir = pat[step % pat.length];
+    let gap = 1.8;
+    if (roundIdx === 0) gap = isFast ? 1.25 : 1.85;
+    if (roundIdx === 1) gap = isFast ? (step % 3 === 0 ? 1.15 : 0.75) : 1.25;
+    if (roundIdx === 2) gap = isFast ? (step % 4 === 0 ? 0.95 : 0.55) : 0.85;
+
+    const note = { beat: Number(beat.toFixed(2)), dir };
+    const holdChance = roundIdx === 0 ? 6 : (roundIdx === 1 ? 5 : 4);
+    if (step % holdChance === holdChance - 1 && beat + 3 < totalBeats - 2) {
+      note.holdBeats = roundIdx === 2 ? 2.5 : 1.8;
+      beat += note.holdBeats;
     }
     list.push(note);
-    stepIdx++;
+    beat += gap;
+    step++;
   }
   return list;
 }
@@ -186,14 +203,13 @@ async function runRound(index) {
 
     const beatDur = 60 / rData.bpm;
     const trackDuration = (sound.hasAudioFile && sound.audio.duration && isFinite(sound.audio.duration))
-      ? sound.audio.duration
-      : rData.totalBeats * beatDur;
+      ? sound.audio.duration : rData.totalBeats * beatDur;
 
     const totalTrackBeats = trackDuration / beatDur;
     const accelStartTime = trackDuration * 0.5;
-    const notes = isRecording ? [] : buildFullTrackNotes(rData.notes, totalTrackBeats, totalTrackBeats * 0.5);
+    const notes = isRecording ? [] : buildRoundNotes(index, totalTrackBeats, totalTrackBeats * 0.5);
 
-    let vTime = 0, lastFrame = performance.now(), lastKnock = -1, knockPulse = 0, hitFb = null, fbTimer = 0, fbSpeed = rData.startSpeed;
+    let vTime = 0, lastFrame = performance.now(), lastKnock = -1, knockPulse = 0, currentPhrase = '', hitFb = null, fbTimer = 0, fbSpeed = rData.startSpeed;
 
     function loop(now) {
       if (stopCurrentLoop) return;
@@ -211,13 +227,18 @@ async function runRound(index) {
       if (isFast) {
         const prog = Math.min((vTime - accelStartTime) / (trackDuration - accelStartTime), 1);
         speed = rData.startSpeed + (rData.endSpeed - rData.startSpeed) * prog;
-        sound.setSpeed(Number(speed.toFixed(3)));
-        const kStep = Math.floor(curBeat / 4);
-        if (kStep !== lastKnock) { lastKnock = kStep; knockPulse = 1; sound.playKnockSound(); }
+        sound.setSpeed(Number(speed.toFixed(2)));
+        const kStep = Math.floor(curBeat / 5);
+        if (kStep !== lastKnock) {
+          lastKnock = kStep; knockPulse = 1;
+          const phrases = LANG[currentLang].knockPhrases;
+          currentPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+          sound.playKnockSound();
+        }
       }
       fbSpeed = speed;
 
-      if (knockPulse > 0) knockPulse = Math.max(0, knockPulse - dt * 1.4);
+      if (knockPulse > 0) knockPulse = Math.max(0, knockPulse - dt * 1.1);
       if (fbTimer > 0) fbTimer -= dt; else hitFb = null;
 
       if (isRecording) {
@@ -245,7 +266,7 @@ async function runRound(index) {
       }
 
       renderer.draw({
-        isFast, fxEnabled, knockPulse, score: isRecording ? recordedNotes.length : score,
+        isFast, fxEnabled, knockPulse, knockPhrase: currentPhrase, score: isRecording ? recordedNotes.length : score,
         roundNum: index + 1, totalRounds: ROUNDS.length, notes,
         currentTime: vTime, beatDuration: beatDur, activeDir: tilt.currentDirection, hitFeedback: hitFb, texts: LANG[currentLang]
       });
@@ -270,18 +291,20 @@ async function runRound(index) {
 }
 
 function finishRound(index, score, hits, total) {
-  const texts = LANG[currentLang]; showScreen('end');
-  const acc = total > 0 ? Math.round((hits / total) * 100) : 0;
-  const stars = acc >= 85 ? 3 : (acc >= 50 ? 2 : 1);
-  if (!savedStars[index] || stars > savedStars[index]) { savedStars[index] = stars; localStorage.setItem('tbb_stars', JSON.stringify(savedStars)); }
-  document.getElementById('end-round-title').textContent = getRoundTitle(index);
-  document.getElementById('stars-container').textContent = '⭐'.repeat(stars);
-  document.getElementById('final-score-text').textContent = `${texts.score}: ${score}`;
-  document.getElementById('final-acc-text').textContent = `${texts.accuracy}: ${acc}%`;
-  document.getElementById('next-round-btn').style.display = (index + 1 < ROUNDS.length) ? 'block' : 'none';
+  const texts = LANG[currentLang];
+  transitionTo(() => {
+    showScreen('end');
+    const acc = total > 0 ? Math.round((hits / total) * 100) : 0;
+    const stars = acc >= 85 ? 3 : (acc >= 50 ? 2 : 1);
+    if (!savedStars[index] || stars > savedStars[index]) { savedStars[index] = stars; localStorage.setItem('tbb_stars', JSON.stringify(savedStars)); }
+    document.getElementById('end-round-title').textContent = getRoundTitle(index);
+    document.getElementById('stars-container').textContent = '⭐'.repeat(stars);
+    document.getElementById('final-score-text').textContent = `${texts.score}: ${score}`;
+    document.getElementById('final-acc-text').textContent = `${texts.accuracy}: ${acc}%`;
+    document.getElementById('next-round-btn').style.display = (index + 1 < ROUNDS.length) ? 'block' : 'none';
+  });
 }
 
 document.getElementById('next-round-btn').addEventListener('click', () => startSelectedRound(activeRoundIndex + 1, false));
 document.getElementById('restart-btn').addEventListener('click', () => startSelectedRound(activeRoundIndex, false));
-document.getElementById('menu-btn').addEventListener('click', () => showScreen('start'));
-
+document.getElementById('menu-btn').addEventListener('click', () => transitionTo(() => showScreen('start')));
