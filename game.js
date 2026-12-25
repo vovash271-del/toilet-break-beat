@@ -6,22 +6,27 @@ import { ROUNDS } from './rounds.js';
 
 let currentLang = localStorage.getItem('tbb_lang') || 'ru';
 let fxEnabled = localStorage.getItem('tbb_fx') !== 'false';
-let isPaused = false, sensorInitialized = false, activeRoundIndex = 0, isRecording = false;
+let isPaused = false, sensorInitialized = false, activeRoundIndex = 0, isRecording = false, stopCurrentLoop = false;
 let savedStars = JSON.parse(localStorage.getItem('tbb_stars') || '{}');
+let customNames = JSON.parse(localStorage.getItem('tbb_names') || '{}');
 
 const tilt = new TiltController(), sound = new SoundEngine();
 const canvas = document.getElementById('game-canvas'), renderer = new GameRenderer(canvas);
 const screens = { start: document.getElementById('start-screen'), game: document.getElementById('game-screen'), end: document.getElementById('end-screen') };
 const overlay = { box: document.getElementById('round-overlay'), title: document.getElementById('overlay-title'), sub: document.getElementById('overlay-sub') };
-const settingsModal = document.getElementById('settings-modal');
+const settingsModal = document.getElementById('settings-modal'), roundsModal = document.getElementById('rounds-modal'), adminModal = document.getElementById('admin-modal');
+
+function getRoundTitle(idx) {
+  return customNames[idx] && customNames[idx].trim() ? customNames[idx] : ROUNDS[idx].title[currentLang];
+}
 
 function renderRoundsMenu() {
   const c = document.getElementById('rounds-list'); c.innerHTML = '';
   ROUNDS.forEach((r, idx) => {
     const st = savedStars[idx] || 0, card = document.createElement('button');
     card.className = 'round-card';
-    card.innerHTML = `<div class="round-card-info"><span class="round-card-title">${r.title[currentLang]}</span><span class="round-card-meta">${r.bpm} BPM • ${r.startSpeed}x → ${r.endSpeed}x</span></div><div class="round-card-right"><span class="round-stars">${st > 0 ? '⭐'.repeat(st) : '☆☆☆'}</span><span class="play-badge">▶</span></div>`;
-    card.addEventListener('click', () => startSelectedRound(idx, false));
+    card.innerHTML = `<div class="round-card-info"><span class="round-card-title">${getRoundTitle(idx)}</span><span class="round-card-meta">${r.bpm} BPM • ${r.startSpeed}x → ${r.endSpeed}x</span></div><div class="round-card-right"><span class="round-stars">${st > 0 ? '⭐'.repeat(st) : '☆☆☆'}</span><span class="play-badge">▶</span></div>`;
+    card.addEventListener('click', () => { roundsModal.classList.add('hidden'); startSelectedRound(idx, false); });
     c.appendChild(card);
   });
 }
@@ -46,12 +51,42 @@ document.querySelectorAll('.sens-btn').forEach(b => b.classList.toggle('active',
 
 document.getElementById('settings-btn').addEventListener('click', () => {
   settingsModal.classList.remove('hidden');
-  if (screens.game.classList.contains('active')) { isPaused = true; sound.pause(); }
+  const inGame = screens.game.classList.contains('active');
+  document.getElementById('quit-to-menu-btn').classList.toggle('hidden', !inGame);
+  if (inGame) { isPaused = true; sound.pause(); }
 });
 document.getElementById('close-settings-btn').addEventListener('click', () => {
   settingsModal.classList.add('hidden');
   if (isPaused) { isPaused = false; sound.play(); }
 });
+document.getElementById('quit-to-menu-btn').addEventListener('click', () => {
+  settingsModal.classList.add('hidden'); isPaused = false; stopCurrentLoop = true; sound.pause(); showScreen('start');
+});
+
+document.getElementById('play-now-btn').addEventListener('click', () => startSelectedRound(0, false));
+document.getElementById('open-rounds-btn').addEventListener('click', () => { renderRoundsMenu(); roundsModal.classList.remove('hidden'); });
+document.getElementById('close-rounds-btn').addEventListener('click', () => roundsModal.classList.add('hidden'));
+
+document.getElementById('open-admin-btn').addEventListener('click', () => {
+  settingsModal.classList.add('hidden');
+  const box = document.getElementById('admin-rounds-fields'); box.innerHTML = '';
+  ROUNDS.forEach((r, i) => {
+    const inp = document.createElement('input'); inp.className = 'admin-input';
+    inp.value = getRoundTitle(i); inp.dataset.idx = i;
+    box.appendChild(inp);
+  });
+  adminModal.classList.remove('hidden');
+});
+document.getElementById('save-admin-btn').addEventListener('click', () => {
+  document.querySelectorAll('.admin-input').forEach(inp => { customNames[inp.dataset.idx] = inp.value; });
+  localStorage.setItem('tbb_names', JSON.stringify(customNames));
+  renderRoundsMenu(); adminModal.classList.add('hidden');
+  if (isPaused) { isPaused = false; sound.play(); }
+});
+document.getElementById('close-admin-btn').addEventListener('click', () => {
+  adminModal.classList.add('hidden'); settingsModal.classList.remove('hidden');
+});
+
 document.getElementById('lang-ru').addEventListener('click', () => setLanguage('ru'));
 document.getElementById('lang-en').addEventListener('click', () => setLanguage('en'));
 tSound.addEventListener('change', e => { sound.setSoundEnabled(e.target.checked); localStorage.setItem('tbb_sound', e.target.checked); });
@@ -72,12 +107,10 @@ recalBtn.addEventListener('click', () => {
 document.getElementById('record-mode-btn').addEventListener('click', () => {
   const num = prompt('Введи номер раунда для записи (1, 2 или 3):', '1');
   const idx = parseInt(num, 10) - 1;
-  if (idx >= 0 && idx < ROUNDS.length) { settingsModal.classList.add('hidden'); startSelectedRound(idx, true); }
+  if (idx >= 0 && idx < ROUNDS.length) { adminModal.classList.add('hidden'); startSelectedRound(idx, true); }
 });
-
 document.getElementById('copy-record-btn').addEventListener('click', () => {
-  const area = document.getElementById('recorded-output');
-  area.select(); navigator.clipboard.writeText(area.value);
+  const area = document.getElementById('recorded-output'); area.select(); navigator.clipboard.writeText(area.value);
   document.getElementById('copy-record-btn').textContent = '✅ Скопировано!';
   setTimeout(() => { document.getElementById('copy-record-btn').textContent = '📋 Скопировать код'; }, 1200);
 });
@@ -92,7 +125,7 @@ function showScreen(name) {
 }
 
 async function startSelectedRound(index, recordMode = false) {
-  activeRoundIndex = index; isRecording = recordMode; sound.initContext();
+  activeRoundIndex = index; isRecording = recordMode; stopCurrentLoop = false; sound.initContext();
   if (!sensorInitialized) { await tilt.init(); sensorInitialized = true; }
   isPaused = false; showScreen('game'); runRound(index);
 }
@@ -102,7 +135,7 @@ async function runRound(index) {
   const notes = isRecording ? [] : JSON.parse(JSON.stringify(rData.notes));
   let score = 0, playerHits = 0, recordedNotes = [], activeHold = null;
 
-  overlay.title.textContent = isRecording ? '🎙 ЗАПИСЬ РИТМА' : rData.title[currentLang];
+  overlay.title.textContent = isRecording ? '🎙 ЗАПИСЬ РИТМА' : getRoundTitle(index);
   overlay.sub.textContent = isRecording ? 'Нажимай стрелки ⬅ ⬆ ➡ под бит!' : texts.getReady;
   overlay.box.classList.remove('hidden');
 
@@ -111,13 +144,22 @@ async function runRound(index) {
   tilt.calibrate();
 
   setTimeout(() => {
+    if (stopCurrentLoop) return;
     overlay.box.classList.add('hidden');
     if (!isPaused) sound.play();
+
     const beatDur = 60 / rData.bpm;
+    // Длительность раунда подстраивается под полную длину MP3-трека (если трек загружен)
+    const trackDuration = (sound.hasAudioFile && sound.audio.duration && isFinite(sound.audio.duration))
+      ? sound.audio.duration
+      : rData.totalBeats * beatDur;
+
+    const accelStartTime = trackDuration * 0.5; // Плавный разгон начинается ровно с середины песни
     let vTime = 0, lastFrame = performance.now(), lastKnock = -1, knockPulse = 0, hitFb = null, fbTimer = 0, fbSpeed = rData.startSpeed;
 
     function loop(now) {
-      const dt = (now - lastFrame) / 1000; lastFrame = now;
+      if (stopCurrentLoop) return;
+      const dt = Math.min((now - lastFrame) / 1000, 0.05); lastFrame = now;
       if (isPaused) { requestAnimationFrame(loop); return; }
 
       const curSpeed = sound.hasAudioFile ? sound.audio.playbackRate : fbSpeed;
@@ -125,13 +167,13 @@ async function runRound(index) {
       else vTime += dt * curSpeed;
 
       const curBeat = vTime / beatDur;
-      const isFast = !isRecording && curBeat >= rData.accelStartBeat;
+      const isFast = !isRecording && vTime >= accelStartTime;
 
       let speed = rData.startSpeed;
       if (isFast) {
-        const prog = Math.min((curBeat - rData.accelStartBeat) / (rData.totalBeats - rData.accelStartBeat), 1);
+        const prog = Math.min((vTime - accelStartTime) / (trackDuration - accelStartTime), 1);
         speed = rData.startSpeed + (rData.endSpeed - rData.startSpeed) * prog;
-        sound.setSpeed(Number(speed.toFixed(2)));
+        sound.setSpeed(Number(speed.toFixed(3)));
         const kStep = Math.floor(curBeat / 4);
         if (kStep !== lastKnock) { lastKnock = kStep; knockPulse = 1; sound.playKnockSound(); }
       }
@@ -170,7 +212,8 @@ async function runRound(index) {
         currentTime: vTime, beatDuration: beatDur, activeDir: tilt.currentDirection, hitFeedback: hitFb, texts: LANG[currentLang]
       });
 
-      if (curBeat >= rData.totalBeats || (sound.hasAudioFile && sound.audio.ended)) {
+      const isEnded = sound.hasAudioFile ? (sound.audio.ended || vTime >= trackDuration - 0.15) : (vTime >= trackDuration);
+      if (isEnded) {
         sound.pause();
         if (isRecording) {
           isRecording = false;
@@ -193,13 +236,14 @@ function finishRound(index, score, hits, total) {
   const acc = total > 0 ? Math.round((hits / total) * 100) : 0;
   const stars = acc >= 85 ? 3 : (acc >= 50 ? 2 : 1);
   if (!savedStars[index] || stars > savedStars[index]) { savedStars[index] = stars; localStorage.setItem('tbb_stars', JSON.stringify(savedStars)); }
-  document.getElementById('end-round-title').textContent = ROUNDS[index].title[currentLang];
+  document.getElementById('end-round-title').textContent = getRoundTitle(index);
   document.getElementById('stars-container').textContent = '⭐'.repeat(stars);
   document.getElementById('final-score-text').textContent = `${texts.score}: ${score}`;
   document.getElementById('final-acc-text').textContent = `${texts.accuracy}: ${acc}%`;
   document.getElementById('next-round-btn').style.display = (index + 1 < ROUNDS.length) ? 'block' : 'none';
 }
 
-document.getElementById('next-round-btn').addEventListener('click', () => startSelectedRound(activeRoundIndex + 1));
-document.getElementById('restart-btn').addEventListener('click', () => startSelectedRound(activeRoundIndex));
+document.getElementById('next-round-btn').addEventListener('click', () => startSelectedRound(activeRoundIndex + 1, false));
+document.getElementById('restart-btn').addEventListener('click', () => startSelectedRound(activeRoundIndex, false));
 document.getElementById('menu-btn').addEventListener('click', () => showScreen('start'));
+
