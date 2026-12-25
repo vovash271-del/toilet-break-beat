@@ -22,12 +22,22 @@
       </div>
     </div>
 
+    <div id="transition-screen" class="transition-screen">
+      <svg class="splash-toilet" viewBox="0 0 200 240" width="120" height="145">
+        <rect x="52" y="25" width="76" height="85" rx="14" fill="#fff" stroke="#38bdf8" stroke-width="5"/>
+        <rect x="46" y="18" width="88" height="14" rx="7" fill="#e2e8f0" stroke="#38bdf8" stroke-width="4"/>
+        <rect x="78" y="8" width="24" height="10" rx="4" fill="#facc15"/>
+        <path d="M 55 122 L 155 122 Q 160 165 118 178 L 124 222 L 55 222 Z" fill="#fff" stroke="#38bdf8" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="48" y="214" width="84" height="16" rx="8" fill="#e2e8f0" stroke="#38bdf8" stroke-width="4"/>
+        <rect x="50" y="112" width="112" height="13" rx="6" fill="#facc15"/>
+      </svg>
+    </div>
+
     <button id="settings-btn" class="gear-btn" aria-label="Settings">⚙</button>
 
     <div id="settings-modal" class="modal hidden">
       <div class="modal-card">
         <h3 data-i18n="settingsTitle">НАСТРОЙКИ</h3>
-
         <div class="setting-row">
           <span data-i18n="langLabel">Язык</span>
           <div class="lang-inline">
@@ -35,25 +45,9 @@
             <button type="button" id="lang-en" class="lang-btn">EN</button>
           </div>
         </div>
-
-        <label class="setting-row">
-          <span data-i18n="soundLabel">Звук</span>
-          <input type="checkbox" id="toggle-sound" checked />
-          <span class="toggle-pill"></span>
-        </label>
-
-        <label class="setting-row">
-          <span data-i18n="vibroLabel">Вибрация</span>
-          <input type="checkbox" id="toggle-vibro" checked />
-          <span class="toggle-pill"></span>
-        </label>
-
-        <label class="setting-row">
-          <span data-i18n="fxLabel">Тряска экрана</span>
-          <input type="checkbox" id="toggle-fx" checked />
-          <span class="toggle-pill"></span>
-        </label>
-
+        <label class="setting-row"><span data-i18n="soundLabel">Звук</span><input type="checkbox" id="toggle-sound" checked /><span class="toggle-pill"></span></label>
+        <label class="setting-row"><span data-i18n="vibroLabel">Вибрация</span><input type="checkbox" id="toggle-vibro" checked /><span class="toggle-pill"></span></label>
+        <label class="setting-row"><span data-i18n="fxLabel">Тряска экрана</span><input type="checkbox" id="toggle-fx" checked /><span class="toggle-pill"></span></label>
         <div class="setting-row column-row">
           <span data-i18n="sensLabel">Чувствительность</span>
           <div class="sens-group">
@@ -62,7 +56,6 @@
             <button type="button" class="sens-btn" data-sens="high" data-i18n="sensHigh">Выс.</button>
           </div>
         </div>
-
         <button type="button" id="recalibrate-btn" class="calibrate-btn" data-i18n="recalibrateBtn">Откалибровать центр</button>
         <button type="button" id="open-admin-btn" class="calibrate-btn admin-open-btn" data-i18n="adminBtn">Режим админа</button>
         <button type="button" id="quit-to-menu-btn" class="calibrate-btn quit-btn hidden" data-i18n="menuBtn">В главное меню</button>
