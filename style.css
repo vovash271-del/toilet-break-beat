@@ -9,28 +9,50 @@ body { background: #090d16; font-family: 'Rubik', sans-serif; height: 100dvh; ov
   box-shadow: 0 0 50px rgba(0, 0, 0, 0.8); background: #000;
 }
 
-.splash-screen {
-  position: absolute; inset: 0; background: #000; z-index: 200;
-  display: flex; justify-content: center; align-items: center;
-  animation: splashFadeOut 2.6s ease-in-out forwards; pointer-events: none;
-}
-.splash-content {
-  display: flex; flex-direction: column; align-items: center; gap: 16px;
-  animation: splashPop 2.4s ease-in-out forwards;
-}
-.splash-toilet { filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.7)); }
-.splash-title {
-  color: #fff; font-size: 1.6rem; font-weight: 900; letter-spacing: 1px;
-  text-shadow: 0 0 15px rgba(250, 204, 21, 0.8);
+.app-shell.bw-theme .toilet-bg-art,
+.app-shell.bw-theme .logo-box,
+.app-shell.bw-theme .end-title {
+  filter: grayscale(100%) contrast(120%);
 }
 
+.splash-screen {
+  position: absolute; inset: 0; background: #000; z-index: 220;
+  display: flex; justify-content: center; align-items: center;
+  animation: splashFadeOut 2.4s ease-in-out forwards; pointer-events: none;
+}
+.splash-content { display: flex; flex-direction: column; align-items: center; gap: 16px; animation: splashPop 2.2s ease-in-out forwards; }
+.splash-toilet { filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.7)); }
+.splash-title { color: #fff; font-size: 1.6rem; font-weight: 900; letter-spacing: 1px; text-shadow: 0 0 15px rgba(250, 204, 21, 0.8); }
+
 .transition-screen {
-  position: absolute; inset: 0; background: #000; z-index: 180;
+  position: absolute; inset: 0; background: #000; z-index: 190;
   display: flex; justify-content: center; align-items: center;
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity 0.35s ease, visibility 0.35s ease;
 }
 .transition-screen.active { opacity: 1; visibility: visible; pointer-events: auto; }
+
+/* Полноэкранное обучение с крестиком */
+.tutorial-screen {
+  position: absolute; inset: 0; background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  z-index: 170; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 58px 20px 24px; color: #fff;
+}
+.tutorial-screen.hidden { display: none; }
+.tut-close-x {
+  position: absolute; top: 14px; right: 14px; width: 44px; height: 44px;
+  background: #ef4444; color: #fff; border: 3px solid #000; border-radius: 14px;
+  font-size: 1.4rem; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #000;
+}
+.tut-close-x:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+.tut-header { text-align: center; font-size: 1.85rem; color: #facc15; text-shadow: 3px 3px 0 #000; }
+.tut-cards { display: flex; flex-direction: column; gap: 12px; }
+.tut-card {
+  background: #fff; color: #0f172a; border: 4px solid #000; border-radius: 18px;
+  padding: 14px 16px; box-shadow: 0 5px 0 #000;
+}
+.tut-card-title { font-size: 1.05rem; font-weight: 900; color: #0284c7; margin-bottom: 4px; }
+.tut-card p { font-size: 0.88rem; font-weight: 700; color: #334155; line-height: 1.35; }
 
 @keyframes splashPop {
   0% { opacity: 0; transform: scale(0.75); }
@@ -51,11 +73,10 @@ body { background: #090d16; font-family: 'Rubik', sans-serif; height: 100dvh; ov
 }
 .screen.active { display: flex; }
 #game-screen { padding: 0; }
-canvas { width: 100%; height: 100%; display: block; }
+canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
 .toilet-bg-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 #start-screen .logo-box, #start-screen .home-actions { position: relative; z-index: 2; }
-
 .gear-btn {
   position: absolute; top: 14px; left: 14px; z-index: 50;
   background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
@@ -74,11 +95,13 @@ h1 {
   border-radius: 99px; padding: 4px 14px; font-size: 0.95rem; font-weight: 900; margin-top: 8px; box-shadow: 0 3px 0 #000;
 }
 
-.home-actions { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 290px; margin-bottom: 14px; }
+.home-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 310px; margin-bottom: 14px; }
 .big-play-btn { font-size: 1.3rem; padding: 16px 28px; }
-.rounds-open-btn { background: rgba(255, 255, 255, 0.94); font-size: 1.05rem; padding: 13px 20px; }
-.rounds-list { display: flex; flex-direction: column; gap: 10px; }
+.home-sub-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
+.rounds-open-btn, .shop-open-btn { background: rgba(255, 255, 255, 0.95); font-size: 0.92rem; padding: 13px 10px; }
+.shop-open-btn { background: linear-gradient(180deg, #fef08a 0%, #fde047 100%); }
 
+.rounds-list { display: flex; flex-direction: column; gap: 10px; }
 .round-card {
   display: flex; justify-content: space-between; align-items: center;
   background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
@@ -86,16 +109,33 @@ h1 {
   box-shadow: 0 4px 0 #000; text-align: left;
 }
 .round-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
-.round-card:hover { background: linear-gradient(180deg, #fef9c3 0%, #fef08a 100%); }
 .round-card-info { display: flex; flex-direction: column; gap: 3px; }
 .round-card-title { font-size: 1.02rem; font-weight: 900; color: #000; }
 .round-card-meta { font-size: 0.8rem; font-weight: 700; color: #475569; }
 .round-card-right { display: flex; align-items: center; gap: 8px; }
 .round-stars { font-size: 1.05rem; letter-spacing: 1px; }
-.play-badge {
-  background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
-  border: 2.5px solid #000; border-radius: 10px; padding: 5px 10px; font-weight: 900; font-size: 0.9rem; box-shadow: 0 2px 0 #000;
+.play-badge { background: linear-gradient(180deg, #fde047 0%, #eab308 100%); border: 2.5px solid #000; border-radius: 10px; padding: 5px 10px; font-weight: 900; font-size: 0.9rem; box-shadow: 0 2px 0 #000; }
+
+/* Магазин */
+.shop-card { max-width: 380px; }
+.shop-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.shop-header-row h3 { margin-bottom: 0; font-size: 1.25rem; }
+.shop-balance { background: #facc15; border: 3px solid #000; border-radius: 12px; padding: 4px 10px; font-weight: 900; font-size: 0.95rem; box-shadow: 0 3px 0 #000; }
+.shop-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.shop-item-card {
+  background: #f8fafc; border: 3px solid #000; border-radius: 14px; padding: 8px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; box-shadow: 0 3px 0 #000;
 }
+.shop-item-card.equipped { background: #fef9c3; border-color: #eab308; }
+.shop-name { font-size: 0.72rem; font-weight: 900; color: #0f172a; line-height: 1.15; margin-bottom: 5px; }
+.shop-action-btn {
+  width: 100%; border: 2px solid #000; border-radius: 8px; padding: 5px 2px;
+  font-size: 0.72rem; font-weight: 900; cursor: pointer;
+}
+.shop-action-btn.buy { background: #38bdf8; color: #000; }
+.shop-action-btn.equip { background: #e2e8f0; color: #000; }
+.shop-action-btn.active { background: #22c55e; color: #fff; }
+.shop-action-btn.locked { background: #cbd5e1; color: #64748b; }
 
 .main-btn {
   background: linear-gradient(180deg, #fde047 0%, #facc15 100%); color: #000;
@@ -103,7 +143,6 @@ h1 {
   font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #000; width: 100%;
 }
 .main-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #000; }
-
 .secondary-btn {
   background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%); color: #000;
   border: 3px solid #000; border-radius: 14px; padding: 11px 20px; font-size: 1rem;
@@ -142,8 +181,8 @@ h1 {
 
 .column-row { flex-direction: column; align-items: stretch; gap: 8px; cursor: default; }
 .sens-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-.sens-btn { background: #fff; border: 2px solid #000; border-radius: 10px; padding: 6px 4px; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
-.sens-btn.active { background: #38bdf8; color: #000; }
+.sens-btn, .ctrl-btn { background: #fff; border: 2px solid #000; border-radius: 10px; padding: 6px 4px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+.sens-btn.active, .ctrl-btn.active { background: #38bdf8; color: #000; }
 
 .calibrate-btn {
   width: 100%; background: #e0f2fe; border: 3px solid #000; border-radius: 14px;
@@ -154,11 +193,7 @@ h1 {
 .quit-btn { background: #e2e8f0; color: #1e293b; }
 .record-btn { background: #fee2e2; color: #991b1b; }
 .small-btn { padding: 11px 28px; font-size: 1.05rem; margin-top: 2px; margin-bottom: 0; }
-
-.admin-input {
-  width: 100%; padding: 9px 12px; border: 3px solid #000; border-radius: 12px;
-  font-family: inherit; font-weight: 800; font-size: 0.95rem;
-}
+.admin-input { width: 100%; padding: 9px 12px; border: 3px solid #000; border-radius: 12px; font-family: inherit; font-weight: 800; font-size: 0.95rem; }
 
 .round-overlay {
   position: absolute; inset: 0; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(3px);
