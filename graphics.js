@@ -5,9 +5,14 @@ export class GameRenderer {
     this.resize(); window.addEventListener('resize', () => this.resize());
   }
   resize() {
-    const r = this.canvas.parentElement.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-    this.canvas.width = r.width * dpr; this.canvas.height = r.height * dpr;
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.w = r.width; this.h = r.height;
+    const r = this.canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.max(window.devicePixelRatio || 1, 3);
+    this.canvas.width = Math.round(r.width * dpr);
+    this.canvas.height = Math.round(r.height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.imageSmoothingEnabled = true;
+    this.ctx.imageSmoothingQuality = 'high';
+    this.w = r.width; this.h = r.height;
   }
   spawnHitParticles(x, y, color) {
     for (let i = 0; i < 12; i++) {
@@ -17,7 +22,7 @@ export class GameRenderer {
   }
   draw(st) {
     const { ctx, w, h } = this, { isFast, fxEnabled, knockPulse, score, roundNum, totalRounds, notes, currentTime, beatDuration, activeDir, hitFeedback, texts } = st;
-    ctx.clearRect(0, 0, w, h); const floorY = h * 0.63, cx = w * 0.5;
+    ctx.clearRect(0, 0, w, h); const floorY = h * 0.62, cx = w * 0.5;
     const wg = ctx.createLinearGradient(0, 0, 0, floorY);
     wg.addColorStop(0, isFast ? '#3b2d71' : '#1a6375'); wg.addColorStop(0.6, isFast ? '#58508d' : '#2b8a9e'); wg.addColorStop(1, isFast ? '#7c3aed' : '#3da5ba');
     ctx.fillStyle = wg; ctx.fillRect(0, 0, w, floorY);
@@ -33,13 +38,13 @@ export class GameRenderer {
     const sy = (isFast && fxEnabled) ? Math.cos(performance.now() * 0.085) * 3.5 : 0;
     this.drawDoor(sx, sy, isFast, knockPulse, texts.knock); this.drawDuck();
     this.drawHUD(score, roundNum, totalRounds, texts.score, texts.round);
-    const topY = h * 0.23, topHW = w * 0.13, botHW = w * 0.43;
+    const topY = h * 0.22, topHW = w * 0.13, botHW = w * 0.43;
     this.drawTrack(cx, topY, floorY, topHW, botHW, activeDir, hitFeedback, texts);
     this.drawNotes(cx, topY, floorY, topHW, botHW, notes, currentTime, beatDuration, texts.hold);
     this.drawParticles(); this.drawPlayerOnToilet(cx, h, floorY, activeDir, isFast);
   }
   drawDoor(sx, sy, isFast, knockPulse, knockText) {
-    const { ctx, w, h } = this, dx = -16 + sx, dy = h * 0.21 + sy, dw = w * 0.27, dh = h * 0.42;
+    const { ctx, w, h } = this, dx = -16 + sx, dy = h * 0.2 + sy, dw = w * 0.27, dh = h * 0.42;
     ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.roundRect(dx + 6, dy + 4, dw + 4, dh, 10); ctx.fill();
     const dg = ctx.createLinearGradient(dx, dy, dx + dw, dy);
     dg.addColorStop(0, '#6b2d0c'); dg.addColorStop(0.8, '#853a12'); dg.addColorStop(1, '#5c2408');
@@ -68,7 +73,7 @@ export class GameRenderer {
     }
   }
   drawDuck() {
-    const { ctx, w, h } = this, x = w * 0.88, y = h * 0.46;
+    const { ctx, w, h } = this, x = w * 0.88, y = h * 0.45;
     ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.roundRect(w * 0.77, y + 12, w * 0.27, 48, 18); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(x, y + 2, 16, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -132,9 +137,9 @@ export class GameRenderer {
       if (n.holdBeats > 0) {
         const ep = Math.max(0, Math.min(1, 1 - tEnd / (tb * beatDuration))), ey = topY + (hitY - topY) * ep;
         const ex = cx + (topHW + (botHW - topHW) * ep) * lane[n.dir];
-        ctx.lineCap = 'round'; ctx.strokeStyle = '#000'; ctx.lineWidth = 30 * sc; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(x, y); ctx.stroke();
-        ctx.strokeStyle = col[n.dir]; ctx.lineWidth = 22 * sc; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(x, y); ctx.stroke();
-        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#000'; ctx.lineWidth = 5; ctx.font = '900 20px Rubik, sans-serif'; ctx.textAlign = 'center';
+        ctx.lineCap = 'round'; ctx.strokeStyle = '#000'; ctx.lineWidth = 28 * sc; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(x, y); ctx.stroke();
+        ctx.strokeStyle = col[n.dir]; ctx.lineWidth = 20 * sc; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#000'; ctx.lineWidth = 5; ctx.font = '900 19px Rubik, sans-serif'; ctx.textAlign = 'center';
         ctx.strokeText(holdText, cx, (y + ey) / 2); ctx.fillText(holdText, cx, (y + ey) / 2);
       }
       if (!n.hit) {
@@ -156,48 +161,49 @@ export class GameRenderer {
     }
   }
   drawPlayerOnToilet(cx, h, floorY, activeDir, isFast) {
-    const { ctx, w } = this, seatY = floorY + 18;
-    // Белое сиденье унитаза под игроком
-    ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.ellipse(cx, seatY + 75, w * 0.44, 72, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.ellipse(cx, seatY + 62, w * 0.42, 62, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const { ctx, w } = this, bottomH = h - floorY;
+    ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(cx, h - bottomH * 0.28, w * 0.34, bottomH * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath(); ctx.ellipse(cx, h - bottomH * 0.25, w * 0.21, bottomH * 0.28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.ellipse(cx, h - bottomH * 0.28, w * 0.31, bottomH * 0.38, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(cx, h - bottomH * 0.28, w * 0.35, bottomH * 0.43, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, h - bottomH * 0.28, w * 0.26, bottomH * 0.33, 0, 0, Math.PI * 2); ctx.stroke();
 
-    // Ноги (бёдра и колени, идущие от сиденья вперёд)
-    const sg = ctx.createLinearGradient(0, seatY, 0, h);
-    sg.addColorStop(0, '#e5b27a'); sg.addColorStop(0.5, '#f3c68f'); sg.addColorStop(1, '#d99b5e');
+    const sg = ctx.createLinearGradient(0, floorY + 25, 0, h);
+    sg.addColorStop(0, '#f3c68f'); sg.addColorStop(0.55, '#e8b377'); sg.addColorStop(1, '#c98a4b');
     [-1, 1].forEach(side => {
       ctx.fillStyle = sg; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(cx + side * 42, seatY + 18);
-      ctx.quadraticCurveTo(cx + side * 145, seatY + 35, cx + side * 138, h + 10);
-      ctx.lineTo(cx + side * 45, h + 10);
+      ctx.moveTo(cx + side * 46, h + 10);
+      ctx.quadraticCurveTo(cx + side * 42, floorY + bottomH * 0.22, cx + side * 98, floorY + bottomH * 0.22);
+      ctx.quadraticCurveTo(cx + side * 155, floorY + bottomH * 0.25, cx + side * 150, h + 10);
       ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      // Спущенные у колен синие штаны (джинсы со складками)
-      ctx.fillStyle = '#1d4ed8'; ctx.beginPath();
-      ctx.roundRect(cx + side * 92 - 52, h - 78, 104, 56, 22); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#2563eb'; ctx.beginPath();
-      ctx.roundRect(cx + side * 92 - 48, h - 54, 96, 44, 18); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-      ctx.beginPath(); ctx.moveTo(cx + side * 92 - 36, h - 32); ctx.lineTo(cx + side * 92 + 36, h - 32); ctx.stroke();
-      ctx.setLineDash([]); ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
+      const jx = cx + side * 98;
+      ctx.fillStyle = '#1e40af';
+      ctx.beginPath(); ctx.roundRect(jx - 54, floorY + bottomH * 0.16, 108, 42, 18); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath(); ctx.roundRect(jx - 50, floorY + bottomH * 0.28, 100, 34, 15); ctx.fill(); ctx.stroke();
     });
 
-    // Крупный смартфон в руках по центру
-    const px = cx - 54 + (activeDir === 'left' ? -16 : (activeDir === 'right' ? 16 : 0));
-    const py = h - 168 + (activeDir === 'forward' ? -10 : 0);
+    const px = cx - 56 + (activeDir === 'left' ? -18 : (activeDir === 'right' ? 18 : 0));
+    const py = h - bottomH * 0.62 + (activeDir === 'forward' ? -10 : 0);
     ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.roundRect(px, py, 108, 160, 18); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = isFast ? '#3b2d71' : '#1e293b'; ctx.fillRect(px + 9, py + 14, 90, 130);
+    ctx.beginPath(); ctx.roundRect(px, py, 112, 165, 20); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = isFast ? '#3b2d71' : '#1e293b'; ctx.fillRect(px + 9, py + 15, 94, 134);
 
     ['#f43f5e', '#facc15', '#38bdf8'].forEach((c, idx) => {
       ctx.strokeStyle = c; ctx.lineWidth = activeDir === ['left', 'forward', 'right'][idx] ? 6 : 3;
-      ctx.beginPath(); ctx.moveTo(px + 38 + idx * 16, py + 26); ctx.lineTo(px + 24 + idx * 30, py + 132); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px + 40 + idx * 16, py + 28); ctx.lineTo(px + 25 + idx * 31, py + 136); ctx.stroke();
     });
 
     ctx.fillStyle = '#f1c27d'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(px - 5, py + 64, 18, 0, Math.PI * 2); ctx.arc(px + 113, py + 64, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(px - 4, py + 82, 14, 28, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(px + 116, py + 82, 14, 28, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(px + 14, py + 76, 12, 8, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(px + 98, py + 76, 12, 8, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 }
-
