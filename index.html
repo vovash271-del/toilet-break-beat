@@ -7,139 +7,168 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <button id="settings-btn" class="gear-btn" aria-label="Settings">⚙️</button>
+  <div id="app-shell" class="app-shell">
+    <div id="splash-screen" class="splash-screen">
+      <div class="splash-content">
+        <svg class="splash-toilet" viewBox="0 0 200 240" width="150" height="180">
+          <rect x="52" y="25" width="76" height="85" rx="14" fill="#fff" stroke="#38bdf8" stroke-width="5"/>
+          <rect x="46" y="18" width="88" height="14" rx="7" fill="#e2e8f0" stroke="#38bdf8" stroke-width="4"/>
+          <rect x="78" y="8" width="24" height="10" rx="4" fill="#facc15"/>
+          <path d="M 55 122 L 155 122 Q 160 165 118 178 L 124 222 L 55 222 Z" fill="#fff" stroke="#38bdf8" stroke-width="5" stroke-linejoin="round"/>
+          <rect x="48" y="214" width="84" height="16" rx="8" fill="#e2e8f0" stroke="#38bdf8" stroke-width="4"/>
+          <rect x="50" y="112" width="112" height="13" rx="6" fill="#facc15"/>
+        </svg>
+        <div class="splash-title">TOILET BREAK BEAT</div>
+      </div>
+    </div>
 
-  <div id="settings-modal" class="modal hidden">
-    <div class="modal-card">
-      <h3 data-i18n="settingsTitle">НАСТРОЙКИ</h3>
+    <button id="settings-btn" class="gear-btn" aria-label="Settings">⚙️</button>
 
-      <div class="setting-row">
-        <span data-i18n="langLabel">🌐 Язык</span>
-        <div class="lang-inline">
-          <button type="button" id="lang-ru" class="lang-btn active">RU</button>
-          <button type="button" id="lang-en" class="lang-btn">EN</button>
+    <div id="settings-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3 data-i18n="settingsTitle">НАСТРОЙКИ</h3>
+
+        <div class="setting-row">
+          <span data-i18n="langLabel">🌐 Язык</span>
+          <div class="lang-inline">
+            <button type="button" id="lang-ru" class="lang-btn active">RU</button>
+            <button type="button" id="lang-en" class="lang-btn">EN</button>
+          </div>
         </div>
+
+        <label class="setting-row">
+          <span data-i18n="soundLabel">🔊 Звук</span>
+          <input type="checkbox" id="toggle-sound" checked />
+          <span class="toggle-pill"></span>
+        </label>
+
+        <label class="setting-row">
+          <span data-i18n="vibroLabel">📳 Вибрация</span>
+          <input type="checkbox" id="toggle-vibro" checked />
+          <span class="toggle-pill"></span>
+        </label>
+
+        <label class="setting-row">
+          <span data-i18n="fxLabel">⚡ Тряска экрана</span>
+          <input type="checkbox" id="toggle-fx" checked />
+          <span class="toggle-pill"></span>
+        </label>
+
+        <div class="setting-row column-row">
+          <span data-i18n="sensLabel">📱 Чувствительность</span>
+          <div class="sens-group">
+            <button type="button" class="sens-btn" data-sens="low" data-i18n="sensLow">Низк.</button>
+            <button type="button" class="sens-btn active" data-sens="med" data-i18n="sensMed">Сред.</button>
+            <button type="button" class="sens-btn" data-sens="high" data-i18n="sensHigh">Выс.</button>
+          </div>
+        </div>
+
+        <button type="button" id="recalibrate-btn" class="calibrate-btn" data-i18n="recalibrateBtn">🎯 Откалибровать центр</button>
+        <button type="button" id="open-admin-btn" class="calibrate-btn admin-open-btn" data-i18n="adminBtn">👑 Режим админа</button>
+        <button type="button" id="quit-to-menu-btn" class="calibrate-btn quit-btn hidden" data-i18n="menuBtn">🏠 В главное меню</button>
+        <button id="close-settings-btn" class="main-btn small-btn" data-i18n="closeBtn">ГОТОВО</button>
+      </div>
+    </div>
+
+    <div id="rounds-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3 data-i18n="selectRound">ВЫБЕРИ РАУНД</h3>
+        <div id="rounds-list" class="rounds-list"></div>
+        <button type="button" id="close-rounds-btn" class="secondary-btn" style="margin-top:12px;" data-i18n="closeBtn">ЗАКРЫТЬ</button>
+      </div>
+    </div>
+
+    <div id="admin-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3>👑 РЕЖИМ АДМИНА</h3>
+        <p style="font-size:0.8rem; color:#475569; margin-bottom:10px;">Переименуй раунды или запиши ритм под полный трек:</p>
+        <div id="admin-rounds-fields" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
+        <button type="button" id="save-admin-btn" class="main-btn small-btn">💾 Сохранить названия</button>
+        <button type="button" id="record-mode-btn" class="calibrate-btn record-btn" style="margin-top:10px;">🎙 Записать ритм трека</button>
+        <button type="button" id="close-admin-btn" class="secondary-btn">Назад</button>
+      </div>
+    </div>
+
+    <div id="recorder-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3>🎙 Ритм записан!</h3>
+        <p style="font-size:0.82rem; margin-bottom:8px; color:#475569;">Скопируй и вставь в <b>rounds.js</b>:</p>
+        <textarea id="recorded-output" rows="7" style="width:100%; font-family:monospace; font-size:0.78rem; padding:8px; border:3px solid #000; border-radius:12px; margin-bottom:10px;"></textarea>
+        <button type="button" id="copy-record-btn" class="main-btn small-btn">📋 Скопировать код</button>
+        <button type="button" id="close-record-btn" class="secondary-btn" style="margin-top:8px;">Закрыть</button>
+      </div>
+    </div>
+    <div id="start-screen" class="screen active">
+      <svg class="toilet-bg-art" viewBox="0 0 400 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e6f82"/><stop offset="65%" stop-color="#2b8a9e"/><stop offset="100%" stop-color="#38a3b8"/></linearGradient>
+          <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="30%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#f8fafc"/></linearGradient>
+          <linearGradient id="porcelainGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="35%" stop-color="#ffffff"/><stop offset="85%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
+          <linearGradient id="chromeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#64748b"/><stop offset="45%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#475569"/></linearGradient>
+        </defs>
+        <rect width="400" height="515" fill="url(#wallGrad)"/>
+        <g stroke="rgba(0,0,0,0.18)" stroke-width="2">
+          <line x1="0" y1="75" x2="400" y2="75"/><line x1="0" y1="150" x2="400" y2="150"/><line x1="0" y1="225" x2="400" y2="225"/><line x1="0" y1="300" x2="400" y2="300"/><line x1="0" y1="375" x2="400" y2="375"/><line x1="0" y1="450" x2="400" y2="450"/>
+          <line x1="80" y1="0" x2="80" y2="515"/><line x1="160" y1="0" x2="160" y2="515"/><line x1="240" y1="0" x2="240" y2="515"/><line x1="320" y1="0" x2="320" y2="515"/>
+        </g>
+        <rect y="502" width="400" height="14" fill="#1e293b" stroke="#000" stroke-width="3"/>
+        <rect y="516" width="400" height="204" fill="url(#floorGrad)"/>
+        <line x1="0" y1="516" x2="400" y2="516" stroke="#000" stroke-width="5"/>
+        <ellipse cx="96" cy="630" rx="68" ry="14" fill="rgba(15,23,42,0.22)"/>
+        <ellipse cx="332" cy="628" rx="34" ry="8" fill="rgba(15,23,42,0.2)"/>
+        <rect x="66" y="422" width="24" height="115" fill="url(#chromeGrad)" stroke="#000" stroke-width="4"/>
+        <rect x="30" y="294" width="96" height="136" rx="16" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5"/>
+        <rect x="24" y="282" width="108" height="20" rx="9" fill="#ffffff" stroke="#000" stroke-width="5"/>
+        <rect x="65" y="270" width="26" height="12" rx="5" fill="url(#chromeGrad)" stroke="#000" stroke-width="4"/>
+        <line x1="44" y1="314" x2="44" y2="402" stroke="#bae6fd" stroke-width="6" stroke-linecap="round"/>
+        <path d="M 38 456 L 190 456 Q 198 518 134 538 L 142 618 L 38 618 Z" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="30" y="606" width="120" height="24" rx="11" fill="#ffffff" stroke="#000" stroke-width="5"/>
+        <rect x="32" y="444" width="164" height="17" rx="8" fill="#ffffff" stroke="#000" stroke-width="5"/>
+        <rect x="32" y="340" width="18" height="106" rx="9" fill="#ffffff" stroke="#000" stroke-width="5"/>
+        <rect x="206" y="495" width="10" height="105" rx="5" fill="#d97706" stroke="#000" stroke-width="3.5"/>
+        <path d="M 192 618 Q 192 592 211 592 Q 230 592 230 618 Z" fill="#ef4444" stroke="#000" stroke-width="4"/>
+        <rect x="292" y="362" width="82" height="14" rx="7" fill="url(#chromeGrad)" stroke="#000" stroke-width="4"/>
+        <path d="M 302 375 L 302 472 L 316 464 L 330 473 L 344 464 L 358 472 L 358 375 Z" fill="#ffffff" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="296" y="336" width="66" height="50" rx="12" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5"/>
+        <ellipse cx="360" cy="361" rx="10" ry="23" fill="#e2e8f0" stroke="#000" stroke-width="4"/>
+        <ellipse cx="360" cy="361" rx="4" ry="9" fill="#334155"/>
+        <path d="M 308 606 Q 308 588 332 588 Q 356 588 358 604 Q 362 622 332 622 Q 308 622 308 606 Z" fill="#facc15" stroke="#000" stroke-width="4"/>
+        <circle cx="318" cy="578" r="14" fill="#facc15" stroke="#000" stroke-width="4"/>
+        <path d="M 305 576 L 291 581 L 305 586 Z" fill="#f97316" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="314" cy="575" r="3" fill="#000"/>
+      </svg>
+
+      <div class="logo-box">
+        <h1>TOILET BREAK BEAT</h1>
+        <p class="subtitle" data-i18n="subtitle">Лови ритм на троне!</p>
       </div>
 
-      <label class="setting-row">
-        <span data-i18n="soundLabel">🔊 Звук</span>
-        <input type="checkbox" id="toggle-sound" checked />
-        <span class="toggle-pill"></span>
-      </label>
-
-      <label class="setting-row">
-        <span data-i18n="vibroLabel">📳 Вибрация</span>
-        <input type="checkbox" id="toggle-vibro" checked />
-        <span class="toggle-pill"></span>
-      </label>
-
-      <label class="setting-row">
-        <span data-i18n="fxLabel">⚡ Тряска экрана</span>
-        <input type="checkbox" id="toggle-fx" checked />
-        <span class="toggle-pill"></span>
-      </label>
-
-      <div class="setting-row column-row">
-        <span data-i18n="sensLabel">📱 Чувствительность</span>
-        <div class="sens-group">
-          <button type="button" class="sens-btn" data-sens="low" data-i18n="sensLow">Низк.</button>
-          <button type="button" class="sens-btn active" data-sens="med" data-i18n="sensMed">Сред.</button>
-          <button type="button" class="sens-btn" data-sens="high" data-i18n="sensHigh">Выс.</button>
-        </div>
+      <div class="home-actions">
+        <button id="play-now-btn" class="main-btn big-play-btn" data-i18n="playBtn">▶ ИГРАТЬ</button>
+        <button id="open-rounds-btn" class="secondary-btn rounds-open-btn" data-i18n="selectRound">📋 ВЫБРАТЬ РАУНД</button>
       </div>
-
-      <button type="button" id="recalibrate-btn" class="calibrate-btn" data-i18n="recalibrateBtn">🎯 Откалибровать центр</button>
-      <button type="button" id="record-mode-btn" class="calibrate-btn record-btn">🎙 Записать ритм (Редактор)</button>
-      <button id="close-settings-btn" class="main-btn small-btn" data-i18n="closeBtn">ГОТОВО</button>
-    </div>
-  </div>
-
-  <div id="recorder-modal" class="modal hidden">
-    <div class="modal-card">
-      <h3>🎙 Ритм записан!</h3>
-      <p style="font-size:0.85rem; margin-bottom:8px; color:#475569;">Скопируй и вставь в нужный раунд в <b>rounds.js</b>:</p>
-      <textarea id="recorded-output" rows="8" style="width:100%; font-family:monospace; font-size:0.8rem; padding:8px; border:3px solid #000; border-radius:12px; margin-bottom:10px;"></textarea>
-      <button type="button" id="copy-record-btn" class="main-btn small-btn">📋 Скопировать код</button>
-      <button type="button" id="close-record-btn" class="secondary-btn" style="margin-top:8px;">Закрыть</button>
-    </div>
-  </div>
-
-  <div id="start-screen" class="screen active">
-    <svg class="toilet-bg-art" viewBox="0 0 400 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e6f82"/><stop offset="65%" stop-color="#2b8a9e"/><stop offset="100%" stop-color="#38a3b8"/></linearGradient>
-        <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="30%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#f8fafc"/></linearGradient>
-        <linearGradient id="porcelainGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="35%" stop-color="#ffffff"/><stop offset="85%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
-        <linearGradient id="chromeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#64748b"/><stop offset="45%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#475569"/></linearGradient>
-      </defs>
-      <rect width="400" height="515" fill="url(#wallGrad)"/>
-      <g stroke="rgba(0,0,0,0.18)" stroke-width="2">
-        <line x1="0" y1="75" x2="400" y2="75"/><line x1="0" y1="150" x2="400" y2="150"/><line x1="0" y1="225" x2="400" y2="225"/><line x1="0" y1="300" x2="400" y2="300"/><line x1="0" y1="375" x2="400" y2="375"/><line x1="0" y1="450" x2="400" y2="450"/>
-        <line x1="80" y1="0" x2="80" y2="515"/><line x1="160" y1="0" x2="160" y2="515"/><line x1="240" y1="0" x2="240" y2="515"/><line x1="320" y1="0" x2="320" y2="515"/>
-      </g>
-      <rect y="502" width="400" height="14" fill="#1e293b" stroke="#000" stroke-width="3"/>
-      <rect y="516" width="400" height="204" fill="url(#floorGrad)"/>
-      <line x1="0" y1="516" x2="400" y2="516" stroke="#000" stroke-width="5"/>
-      <ellipse cx="96" cy="630" rx="68" ry="14" fill="rgba(15,23,42,0.22)"/>
-      <ellipse cx="332" cy="628" rx="34" ry="8" fill="rgba(15,23,42,0.2)"/>
-      <rect x="66" y="422" width="24" height="115" fill="url(#chromeGrad)" stroke="#000" stroke-width="4"/>
-      <rect x="30" y="294" width="96" height="136" rx="16" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5"/>
-      <rect x="24" y="282" width="108" height="20" rx="9" fill="#ffffff" stroke="#000" stroke-width="5"/>
-      <rect x="65" y="270" width="26" height="12" rx="5" fill="url(#chromeGrad)" stroke="#000" stroke-width="4"/>
-      <line x1="44" y1="314" x2="44" y2="402" stroke="#bae6fd" stroke-width="6" stroke-linecap="round"/>
-      <path d="M 38 456 L 190 456 Q 198 518 134 538 L 142 618 L 38 618 Z" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
-      <rect x="30" y="606" width="120" height="24" rx="11" fill="#ffffff" stroke="#000" stroke-width="5"/>
-      <rect x="32" y="444" width="164" height="17" rx="8" fill="#ffffff" stroke="#000" stroke-width="5"/>
-      <rect x="32" y="340" width="18" height="106" rx="9" fill="#ffffff" stroke="#000" stroke-width="5"/>
-      <rect x="206" y="495" width="10" height="105" rx="5" fill="#d97706" stroke="#000" stroke-width="3.5"/>
-      <path d="M 192 618 Q 192 592 211 592 Q 230 592 230 618 Z" fill="#ef4444" stroke="#000" stroke-width="4"/>
-      <rect x="292" y="362" width="82" height="14" rx="7" fill="url(#chromeGrad)" stroke="#000" stroke-width="4"/>
-      <path d="M 302 375 L 302 472 L 316 464 L 330 473 L 344 464 L 358 472 L 358 375 Z" fill="#ffffff" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
-      <rect x="296" y="336" width="66" height="50" rx="12" fill="url(#porcelainGrad)" stroke="#000" stroke-width="5"/>
-      <ellipse cx="360" cy="361" rx="10" ry="23" fill="#e2e8f0" stroke="#000" stroke-width="4"/>
-      <ellipse cx="360" cy="361" rx="4" ry="9" fill="#334155"/>
-      <path d="M 308 606 Q 308 588 332 588 Q 356 588 358 604 Q 362 622 332 622 Q 308 622 308 606 Z" fill="#facc15" stroke="#000" stroke-width="4"/>
-      <circle cx="318" cy="578" r="14" fill="#facc15" stroke="#000" stroke-width="4"/>
-      <path d="M 305 576 L 291 581 L 305 586 Z" fill="#f97316" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>
-      <circle cx="314" cy="575" r="3" fill="#000"/>
-    </svg>
-
-    <div class="logo-box">
-      <h1>TOILET BREAK BEAT</h1>
-      <p class="subtitle" data-i18n="subtitle">Лови ритм на троне!</p>
     </div>
 
-    <div class="round-select-box">
-      <p class="select-title" data-i18n="selectRound">ВЫБЕРИ РАУНД</p>
-      <div id="rounds-list" class="rounds-list"></div>
+    <div id="game-screen" class="screen">
+      <canvas id="game-canvas"></canvas>
+      <div id="round-overlay" class="round-overlay hidden">
+        <h2 id="overlay-title">РАУНД 1</h2>
+        <p id="overlay-sub">Приготовься...</p>
+      </div>
     </div>
 
-    <div class="mini-controls-hint">
-      <span>⬅️ <b data-i18n="left">ЛЕВО</b></span>
-      <span>⬆️ <b data-i18n="forward">ВПЕРЁД</b></span>
-      <span>➡️ <b data-i18n="right">ПРАВО</b></span>
-    </div>
-  </div>
-
-  <div id="game-screen" class="screen">
-    <canvas id="game-canvas"></canvas>
-    <div id="round-overlay" class="round-overlay hidden">
-      <h2 id="overlay-title">РАУНД 1</h2>
-      <p id="overlay-sub">Приготовься...</p>
-    </div>
-  </div>
-
-  <div id="end-screen" class="screen">
-    <h2 id="end-round-title" class="end-title" data-i18n="roundComplete">РАУНД ПРОЙДЕН!</h2>
-    <div id="stars-container" class="stars">⭐⭐⭐</div>
-    <div class="stats-box">
-      <p id="final-score-text">СЧЁТ: 0</p>
-      <p id="final-acc-text">Точность: 100%</p>
-    </div>
-    <div class="end-buttons">
-      <button id="next-round-btn" class="main-btn" data-i18n="nextRoundBtn">СЛЕДУЮЩИЙ РАУНД ➡️</button>
-      <button id="restart-btn" class="secondary-btn" data-i18n="playAgain">ЗАНОВО</button>
-      <button id="menu-btn" class="secondary-btn" data-i18n="menuBtn">В МЕНЮ</button>
+    <div id="end-screen" class="screen">
+      <h2 id="end-round-title" class="end-title" data-i18n="roundComplete">РАУНД ПРОЙДЕН!</h2>
+      <div id="stars-container" class="stars">⭐⭐⭐</div>
+      <div class="stats-box">
+        <p id="final-score-text">СЧЁТ: 0</p>
+        <p id="final-acc-text">Точность: 100%</p>
+      </div>
+      <div class="end-buttons">
+        <button id="next-round-btn" class="main-btn" data-i18n="nextRoundBtn">СЛЕДУЮЩИЙ РАУНД ➡️</button>
+        <button id="restart-btn" class="secondary-btn" data-i18n="playAgain">ЗАНОВО 🔄</button>
+        <button id="menu-btn" class="secondary-btn" data-i18n="menuBtn">В МЕНЮ 🏠</button>
+      </div>
     </div>
   </div>
 
