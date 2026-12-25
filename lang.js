@@ -1,7 +1,8 @@
 export const LANG = {
   ru: {
     subtitle: 'Лови ритм на троне!',
-    selectRound: 'ВЫБЕРИ РАУНД',
+    playBtn: '▶ ИГРАТЬ',
+    selectRound: '📋 ВЫБРАТЬ РАУНД',
     left: 'ЛЕВО',
     forward: 'ВПЕРЁД',
     right: 'ПРАВО',
@@ -12,8 +13,8 @@ export const LANG = {
     getReady: 'Держи телефон удобно — калибровка!',
     roundComplete: 'РАУНД ПРОЙДЕН!',
     nextRoundBtn: 'СЛЕДУЮЩИЙ РАУНД ➡️',
-    playAgain: 'ИГРАТЬ ЕЩЁ РАЗ 🔄',
-    menuBtn: 'В МЕНЮ РАУНДОВ 🏠',
+    playAgain: 'ЗАНОВО 🔄',
+    menuBtn: '🏠 В ГЛАВНОЕ МЕНЮ',
     accuracy: 'Точность',
     noAudio: 'Файл музыки не найден (идёт без звука)',
     settingsTitle: 'НАСТРОЙКИ',
@@ -26,12 +27,14 @@ export const LANG = {
     sensMed: 'Сред.',
     sensHigh: 'Выс.',
     recalibrateBtn: '🎯 Откалибровать центр',
+    adminBtn: '👑 Режим админа',
     calibratedDone: '✅ Центр обновлён!',
     closeBtn: 'ГОТОВО'
   },
   en: {
     subtitle: 'Catch the beat on the throne!',
-    selectRound: 'SELECT ROUND',
+    playBtn: '▶ PLAY',
+    selectRound: '📋 SELECT ROUND',
     left: 'LEFT',
     forward: 'FORWARD',
     right: 'RIGHT',
@@ -43,7 +46,7 @@ export const LANG = {
     roundComplete: 'ROUND COMPLETE!',
     nextRoundBtn: 'NEXT ROUND ➡️',
     playAgain: 'PLAY AGAIN 🔄',
-    menuBtn: 'ROUND MENU 🏠',
+    menuBtn: '🏠 MAIN MENU',
     accuracy: 'Accuracy',
     noAudio: 'Audio file missing (playing silent)',
     settingsTitle: 'SETTINGS',
@@ -56,6 +59,7 @@ export const LANG = {
     sensMed: 'Med',
     sensHigh: 'High',
     recalibrateBtn: '🎯 Recalibrate Center',
+    adminBtn: '👑 Admin Mode',
     calibratedDone: '✅ Center Updated!',
     closeBtn: 'DONE'
   }
